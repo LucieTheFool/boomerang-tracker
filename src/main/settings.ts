@@ -1,8 +1,9 @@
 // Settings live in <userData>/settings.json. Written atomically (temp file + rename).
 import fs from 'node:fs';
 import path from 'node:path';
-import { NO_FILTERS } from '../shared/types.js';
-import type { UiPrefs, IdentifyRequest, OverlayMode, AvailableFilters } from '../shared/types.js';
+import { NO_FILTERS, clampOverlayMaxRows, clampOverlayTextScale, cleanOverlaySections } from '../shared/types.js';
+import type { UiPrefs, IdentifyRequest, OverlayMode, OverlaySections, AvailableFilters } from '../shared/types.js';
+import { PART_B_CATEGORIES, PART_C_CATEGORIES, DEFAULT_PARTS_ON } from '../shared/checklist-parts.js';
 import type { LearnedGroup } from '../core/pools.js';
 import { PAD_DEFAULTS, cleanPadToggle, type PadToggleSettings } from './gamepad-logic.js';
 import { sanitizeUpdates, UPDATES_DEFAULTS, type UpdatesSettings } from './update-logic.js';
@@ -12,6 +13,12 @@ export interface OverlaySettings {
   opacity: number;
   locked: boolean;
   mode: OverlayMode;
+  /** Which parts of the overlay are shown; absent = the built-in defaults (all on) */
+  sections?: OverlaySections;
+  /** Most rows the overlay list shows (3–30); absent = 12 */
+  maxRows?: number;
+  /** Overlay text size multiplier (0.8–1.5); absent = 1 */
+  textScale?: number;
 }
 
 export interface Settings {
@@ -44,7 +51,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   pinnedSlot: null,
   manual: {},
-  ui: { hideCollected: false, hiddenCategories: [], sidebarHidden: [], collapsed: [], showParts: { B: true, C: false } },
+  ui: { hideCollected: false, mainHidden: [...PART_C_CATEGORIES], overlayHidden: null, sidebarHidden: [], collapsed: [] },
   devPanel: false,
   overlay: { opacity: 0.85, locked: true, mode: 'counters' },
   hotkeys: { toggleOverlay: 'Control+Shift+O', lockOverlay: 'Control+Shift+L' },
@@ -96,30 +103,51 @@ export function cleanFilters(raw: unknown): AvailableFilters {
 export function cleanUi(raw: unknown): UiPrefs {
   const { availableHeight, availableFilters, layout, ...rest } = isObj(raw) ? raw : {};
   const d = DEFAULTS.ui;
+  // Migration: the old showParts gate + per-category hidden list collapse into mainHidden.
+  // A part-B/C card is hidden when its part was off; the old per-category list applies only
+  // when the player had left "Full checklist". An absent showParts uses the shipped defaults.
   const parts = isObj(rest.showParts) ? rest.showParts : {};
+  const migrated = [
+    ...(bool(parts.B, DEFAULT_PARTS_ON.B) ? [] : PART_B_CATEGORIES),
+    ...(bool(parts.C, DEFAULT_PARTS_ON.C) ? [] : PART_C_CATEGORIES),
+    ...(rest.checklistAll === false ? strings(rest.hiddenCategories, []) : []),
+  ];
+  const ov = rest.overlayHidden;
   const out: UiPrefs = {
     ...rest,
     hideCollected: bool(rest.hideCollected, d.hideCollected),
-    hiddenCategories: strings(rest.hiddenCategories, d.hiddenCategories),
+    mainHidden: Array.isArray(rest.mainHidden) ? strings(rest.mainHidden, d.mainHidden) : [...new Set(migrated)],
+    overlayHidden: ov === null || !Array.isArray(ov) ? null : ov.filter(isString),
     sidebarHidden: strings(rest.sidebarHidden, d.sidebarHidden ?? []),
     collapsed: strings(rest.collapsed, d.collapsed),
-    showParts: { ...parts, B: bool(parts.B, d.showParts.B), C: bool(parts.C, d.showParts.C) },
   };
+  // The deprecated fields are migrated away; the new model is the single source of truth.
+  delete out.hiddenCategories;
+  delete out.showParts;
+  delete out.checklistAll;
   if (typeof availableHeight === 'number' && Number.isFinite(availableHeight) && availableHeight > 0) out.availableHeight = availableHeight;
   if (isObj(availableFilters)) out.availableFilters = cleanFilters(availableFilters);
   if (layout === 'fit' || layout === 'masonry' || layout === 'stack') out.layout = layout;
+  // Order of the overlay list and the "Can get now" rail; absent = the default 'nearest'.
+  if (rest.availableOrder !== 'nearest' && rest.availableOrder !== 'area') delete out.availableOrder;
   return out;
 }
 
 export function cleanOverlay(raw: unknown): OverlaySettings {
   const o = isObj(raw) ? raw : {};
   const d = DEFAULTS.overlay;
-  return {
+  const out: OverlaySettings = {
     ...o,
     opacity: typeof o.opacity === 'number' && o.opacity >= 0 && o.opacity <= 1 ? o.opacity : d.opacity,
     locked: bool(o.locked, d.locked),
     mode: OVERLAY_MODES.includes(o.mode) ? (o.mode as OverlayMode) : d.mode,
   };
+  // Absent = never customized: stays absent, the built-in defaults apply in the overlay view.
+  // Present but damaged: repaired to the default, so old files keep today's look.
+  if (o.sections !== undefined) out.sections = cleanOverlaySections(o.sections);
+  if (o.maxRows !== undefined) out.maxRows = clampOverlayMaxRows(o.maxRows);
+  if (o.textScale !== undefined) out.textScale = clampOverlayTextScale(o.textScale);
+  return out;
 }
 
 export function cleanHotkeys(raw: unknown): Settings['hotkeys'] {

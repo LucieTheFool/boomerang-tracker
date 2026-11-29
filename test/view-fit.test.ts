@@ -10,7 +10,7 @@ const tiles = (n: number): TileModel[] =>
 const section = (n: number, style?: 'major' | 'numbered'): Section =>
   style ? { tiles: tiles(n), style } : { tiles: tiles(n) };
 const card = (sections: Section[]): Card =>
-  ({ id: 'c', kind: 'list', label: 'C', colorCat: 'c', part: 'A', sections, done: 0, total: 0 });
+  ({ id: 'c', kind: 'list', label: 'C', colorCat: 'c', part: 'A', sections, done: 0, total: 0, sources: [] });
 
 describe('fitCardWidth (fit layout sizing)', () => {
   it('sizes a 14-tile card to four tile columns (294 px)', () => {

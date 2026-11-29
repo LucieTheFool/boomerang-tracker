@@ -26,6 +26,15 @@ describe.skipIf(!have)('Tracker on real saves', () => {
     expect(beans.value ?? 0).toBeLessThanOrEqual(10);
   });
 
+  it('reads the playtime counter from hash 0xE573F564', () => {
+    const { categories } = tracker.evaluate(parseGameData(fs.readFileSync(slot('05'))));
+    const playtime = categories.find(c => c.id === 'my_play_data_playtime')!;
+    expect(playtime).toBeDefined();
+    expect(playtime.kind).toBe('counter');
+    expect(playtime.max).toBe(216000);
+    expect(playtime.value).toBeGreaterThanOrEqual(0);
+  });
+
   it('reads the summary for slot_05', () => {
     const { summary, categories } = tracker.evaluate(parseGameData(fs.readFileSync(slot('05'))));
     expect(summary.hearts).toBe(7);

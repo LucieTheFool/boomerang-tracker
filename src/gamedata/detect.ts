@@ -94,8 +94,8 @@ export function evaluate(rule: Rule, g: GameDataFile, lk: Lookup = {}): State {
 
 /** Counter categories (Big Poes, bean spots): a number, or null if a key is missing. */
 export type CounterRule =
-  | { value: { name?: string; key?: string }; cap?: number }
-  | { countOf: Rule[]; cap?: number };
+  | { value: { name?: string; key?: string }; cap?: number; unit?: string; displayUnit?: string }
+  | { countOf: Rule[]; cap?: number; unit?: string; displayUnit?: string };
 
 export function evaluateCounter(c: CounterRule, g: GameDataFile, lk: Lookup = {}): number | null {
   let n: number;
@@ -109,6 +109,21 @@ export function evaluateCounter(c: CounterRule, g: GameDataFile, lk: Lookup = {}
     n = s.filter(x => x === 'yes').length;
   }
   return c.cap !== undefined ? Math.min(n, c.cap) : n;
+}
+
+/** "done/total" for a sidebar/overlay/card count, with the counter's display unit (e.g. "23.1 h / 60.0 h"). */
+export function formatCount(c: { done: number; total: number; unit?: string; displayUnit?: string }): string {
+  if (c.unit && c.displayUnit) return `${formatCounterValue(c.done, c.unit, c.displayUnit)} / ${formatCounterValue(c.total, c.unit, c.displayUnit)}`;
+  return `${c.done}/${c.total}`;
+}
+
+/** Format a counter value with unit conversion (e.g., seconds to hours). */
+export function formatCounterValue(value: number, unit?: string, displayUnit?: string): string {
+  if (unit === 'seconds' && displayUnit === 'hours') {
+    const hours = value / 3600;
+    return `${hours.toFixed(1)} h`;
+  }
+  return value.toString();
 }
 
 /** All key hashes a rule reads (for "which entries changed in this save"). */

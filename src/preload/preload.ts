@@ -1,6 +1,7 @@
 // The only bridge between the UI and the main process.
 import { contextBridge, ipcRenderer } from 'electron';
-import type { AppState, UiPrefs, OverlayMode, PadState, UpdateState } from '../shared/types.js';
+import type { AppState, UiPrefs, OverlayMode, OverlaySections, PadState, UpdateState } from '../shared/types.js';
+import type { FullReport } from '../core/mapping-report.js';
 
 const api = {
   getState: (): Promise<AppState> => ipcRenderer.invoke('state:get'),
@@ -11,13 +12,20 @@ const api = {
   },
   getPrefs: (): Promise<UiPrefs> => ipcRenderer.invoke('prefs:get'),
   setPrefs: (p: UiPrefs): Promise<UiPrefs> => ipcRenderer.invoke('prefs:set', p),
+  onPrefsChanged: (fn: (p: UiPrefs) => void) => {
+    const h = (_e: unknown, p: UiPrefs) => fn(p);
+    ipcRenderer.on('prefs:changed', h);
+    return () => { ipcRenderer.removeListener('prefs:changed', h); };
+  },
   pinSlot: (name: string | null) => ipcRenderer.invoke('slot:pin', name),
   toggleManual: (id: string) => ipcRenderer.invoke('manual:toggle', id),
   setDevPanel: (on: boolean) => ipcRenderer.invoke('dev:set', on),
+  getMappingReport: (): Promise<FullReport | null> => ipcRenderer.invoke('dev:mapping-report'),
   setWipFeatures: (on: boolean) => ipcRenderer.invoke('wip:set', on),
   setLive: (on: boolean) => ipcRenderer.invoke('live:set', on),
   setChangeLog: (on: boolean) => ipcRenderer.invoke('log:set', on),
   openLogFolder: () => ipcRenderer.invoke('log:open'),
+  getRecap: (days?: number) => ipcRenderer.invoke('recap:get', days),
   takeSnapshot: (label: string) => ipcRenderer.invoke('snapshot:take', label),
   openSnapshotFolder: () => ipcRenderer.invoke('snapshot:open-folder'),
   browseFolder: (): Promise<AppState> => ipcRenderer.invoke('folder:browse'),
@@ -28,7 +36,7 @@ const api = {
   toggleOverlay: () => ipcRenderer.invoke('overlay:toggle'),
   openSettings: () => ipcRenderer.invoke('settings:open'),
   toggleOverlayLock: () => ipcRenderer.invoke('overlay:lock'),
-  setOverlay: (p: { opacity?: number; mode?: OverlayMode }) => ipcRenderer.invoke('overlay:set', p),
+  setOverlay: (p: { opacity?: number; mode?: OverlayMode; sections?: OverlaySections; maxRows?: number; textScale?: number }) => ipcRenderer.invoke('overlay:set', p),
   setHotkeys: (hk: { toggleOverlay: string; lockOverlay: string }) => ipcRenderer.invoke('hotkeys:set', hk),
   setPad: (p: { enabled?: boolean; mode?: PadState['mode']; holdMs?: number; resetButton?: boolean }) => ipcRenderer.invoke('pad:set', p),
   learnPadButton: () => ipcRenderer.invoke('pad:learn'),

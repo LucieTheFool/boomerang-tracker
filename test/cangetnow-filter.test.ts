@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { NO_FILTERS, entryLabel, filterCanGetNow, filterChoices, hasActiveFilters, normalize } from '../src/renderer/filter.js';
 import { SettingsStore } from '../src/main/settings.js';
 import type { AvailableEntry } from '../src/shared/types.js';
+import { PART_C_CATEGORIES } from '../src/shared/checklist-parts.js';
 
 const row = (id: string, name: string, region: string, extra: Partial<AvailableEntry> = {}): AvailableEntry => ({
   id, name, region, categoryId: 'heart_pieces', categoryLabel: 'Heart Pieces', number: 1, ages: ['child', 'adult'], here: false, ...extra,
@@ -32,8 +33,22 @@ describe('normalize', () => {
 
 describe('entryLabel', () => {
   it('matches what the chip shows', () => {
-    expect(entryLabel(rows[0])).toBe("Behind Mido's House");
-    expect(entryLabel(rows[1])).toBe('GS 12: Soft soil');
+    // UI plan finding 4: keep the area so same-name rows can be told apart (reviewer decision 2026-11-29).
+    expect(entryLabel(rows[0], rows)).toBe("Behind Mido's House");
+    expect(entryLabel(rows[1], rows)).toBe('GS 12: Soft soil');
+  });
+
+  it('keeps the area prefix when two rows share a short name', () => {
+    const duplicates = [
+      row('x', 'Kokiri Forest: Soft soil', 'Kokiri Forest', { categoryId: 'gold_skulltulas', categoryLabel: 'Gold Skulltulas', number: 1 }),
+      row('y', 'Lake Hylia: Soft soil', 'Lake Hylia', { categoryId: 'gold_skulltulas', categoryLabel: 'Gold Skulltulas', number: 2 }),
+      row('z', 'Kokiri Forest: Unique item', 'Kokiri Forest'),
+    ];
+    // Both Soft soil entries keep their area prefix
+    expect(entryLabel(duplicates[0], duplicates)).toBe('GS 1: Kokiri Forest: Soft soil');
+    expect(entryLabel(duplicates[1], duplicates)).toBe('GS 2: Lake Hylia: Soft soil');
+    // Unique item strips its area
+    expect(entryLabel(duplicates[2], duplicates)).toBe('Unique item');
   });
 });
 
@@ -125,7 +140,8 @@ describe('saved filters', () => {
       new SettingsStore(file).update(s => { s.ui = { ...s.ui, availableFilters: saved }; });
       const ui = new SettingsStore(file).data.ui;
       expect(ui.availableFilters).toEqual(saved);
-      expect(ui.showParts).toEqual({ B: true, C: false });
+      expect(ui.mainHidden).toEqual([...PART_C_CATEGORIES]);
+      expect(ui.overlayHidden).toBeNull();
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

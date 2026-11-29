@@ -15,9 +15,9 @@ you can get next, and updates as you play.
 
 ![Main window: the summary, the can-get-now list and the 100% checklist](docs/screenshots/tracker-main.png)
 
-**New in 0.6.0:** opt-in in-app updates with a Windows installer, quest turn-ins with logic that
-follows each chain, logic for every map and compass, per-patch Magic Bean tracking, an overlay toggle
-on your controller, a first-run tour and a new look. See the [changelog](CHANGELOG.md).
+**New in 0.7.0:** a rebuilt interface, nearest-first "Can get now" and overlay lists, overlay
+options (its own categories, sections, rows and text size), a weekly recap and playtime in hours.
+See the [changelog](CHANGELOG.md).
 
 - **Read-only.** Saves are only ever read, never written. Live tracking reads the game's memory
   but never writes to it, and can be turned off in Settings.

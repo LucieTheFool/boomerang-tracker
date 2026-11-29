@@ -26,6 +26,8 @@ export interface TrackedItem {
   justCollected?: boolean;
   /** "Can get now" logic, if the row has a logic entry */
   logic?: ItemLogic;
+  /** Row id of the same in-game event in another category (for deduplication). */
+  sameAs?: string;
 }
 
 export interface ItemLogic {
@@ -50,6 +52,7 @@ export interface AvailableEntry {
   unsure?: boolean;
   here: boolean; // in the area you last saved in
   distance?: number; // hops from current region (undefined when unknown or unreachable)
+  sameAs?: string;
 }
 
 export interface TrackedCategory {
@@ -74,6 +77,9 @@ export interface TrackedCategory {
   value?: number | null;
   max?: number;
   counterConfidence?: string;
+  /** Unit conversion for display (e.g., seconds to hours) */
+  unit?: string;
+  displayUnit?: string;
 }
 
 export interface SlotSummary {
@@ -198,6 +204,56 @@ export interface IdentifyRequest {
 
 export type OverlayMode = 'counters' | 'remaining' | 'available';
 
+/** Which parts of the overlay are shown: the area line, the counter strip, the list body. */
+export interface OverlaySections {
+  /** The "you are here" line on top */
+  area: boolean;
+  /** The hearts / tokens / percent strip and the claim / to-identify lines */
+  counters: boolean;
+  /** The list of the chosen mode */
+  list: boolean;
+}
+
+/** Built-in defaults for overlay display, applied whenever a stored value is missing or damaged. */
+export const OVERLAY_SECTIONS_ALL: OverlaySections = { area: true, counters: true, list: true };
+export const OVERLAY_MAX_ROWS_MIN = 3;
+export const OVERLAY_MAX_ROWS_MAX = 30;
+export const OVERLAY_DEFAULT_MAX_ROWS = 12;
+export const OVERLAY_TEXT_SCALE_MIN = 0.8;
+export const OVERLAY_TEXT_SCALE_MAX = 1.5;
+export const OVERLAY_DEFAULT_TEXT_SCALE = 1;
+
+const overlayIsObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** A sections value with every damaged flag turned on (the built-in default); non-objects come back all on. */
+export function cleanOverlaySections(raw: unknown): OverlaySections {
+  const s = overlayIsObj(raw) ? raw : {};
+  const b = (x: unknown): boolean => (typeof x === 'boolean' ? x : true);
+  return { area: b(s.area), counters: b(s.counters), list: b(s.list) };
+}
+
+/** The overlay list row limit (3–30); anything else comes back the default 12. */
+export function clampOverlayMaxRows(raw: unknown): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return OVERLAY_DEFAULT_MAX_ROWS;
+  return Math.min(OVERLAY_MAX_ROWS_MAX, Math.max(OVERLAY_MAX_ROWS_MIN, Math.round(raw)));
+}
+
+/** The overlay text size multiplier (0.8–1.5); anything else comes back 1. */
+export function clampOverlayTextScale(raw: unknown): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return OVERLAY_DEFAULT_TEXT_SCALE;
+  return Math.min(OVERLAY_TEXT_SCALE_MAX, Math.max(OVERLAY_TEXT_SCALE_MIN, raw));
+}
+
+/** Overlay display options with the built-in defaults applied — for settings saved before these options existed. */
+export function overlayView(o: { sections?: OverlaySections; maxRows?: number; textScale?: number } | null | undefined): Pick<OverlayState, 'sections' | 'maxRows' | 'textScale'> {
+  const s = o?.sections;
+  return {
+    sections: overlayIsObj(s) ? cleanOverlaySections(s) : { ...OVERLAY_SECTIONS_ALL },
+    maxRows: clampOverlayMaxRows(o?.maxRows),
+    textScale: clampOverlayTextScale(o?.textScale),
+  };
+}
+
 /** The controller toggle, as Settings shows it. */
 export interface PadState {
   /** false: not on this system (Windows only for now); `status` says why */
@@ -223,6 +279,12 @@ export interface OverlayState {
   locked: boolean;
   opacity: number; // 0.2–1
   mode: OverlayMode;
+  /** Which parts of the overlay are shown (built-in defaults already applied) */
+  sections: OverlaySections;
+  /** Most rows the list shows; the rest count as "+N more" */
+  maxRows: number; // 3–30
+  /** Text size multiplier applied to the whole overlay */
+  textScale: number; // 0.8–1.5
 }
 
 /** Search and filters of the "Can get now" list. null = no restriction. */
@@ -238,20 +300,34 @@ export interface AvailableFilters {
 
 export const NO_FILTERS: AvailableFilters = { search: '', area: null, category: null, age: null, nightOnly: false, hereOnly: false };
 
+/** How the "Can get now" rail and the overlay list are ordered: closest things first, or by area as today. */
+export type ListOrder = 'nearest' | 'area';
+
+/** A list order out of a raw settings value; anything unrecognized comes back the default 'nearest'. */
+export function cleanListOrder(raw: unknown): ListOrder {
+  return raw === 'area' ? 'area' : 'nearest';
+}
+
 /** How the main checklist cards flow: fit (sized to tiles), masonry (packed columns), or stack (one card per row). */
 export type ChecklistLayout = 'fit' | 'masonry' | 'stack';
 
 export interface UiPrefs {
+  /** @deprecated superseded by mainHidden */
+  hiddenCategories?: string[];
+  /** @deprecated superseded by the part presets in mainHidden */
+  showParts?: { B: boolean; C: boolean };
+  /** Categories hidden in the main window. Absent/empty = all parts shown (preset ABC). */
+  mainHidden: string[];
+  /** Categories hidden in the overlay; null = follow the main window */
+  overlayHidden: string[] | null;
   hideCollected: boolean;
-  hiddenCategories: string[];
   /** Categories shown as header only */
   collapsed: string[];
-  showParts: { B: boolean; C: boolean };
   /** Height of the "Can get now" panel in pixels (user-resized) */
   availableHeight?: number;
   /** Sidebar checklist focus: 'all' (full checklist) or a card id */
   checklistFocus?: 'all' | string;
-  /** Display selector: when false, only categories NOT in hiddenCategories show (default true = all) */
+  /** Display selector: when false, only categories NOT in mainHidden show (default true = all) */
   checklistAll?: boolean;
   /** Categories hidden from the left bar entirely (Settings -> Left bar). Empty/absent = all shown. */
   sidebarHidden?: string[];
@@ -259,6 +335,10 @@ export interface UiPrefs {
   advanced?: boolean;
   /** Checklist card flow; defaults to 'masonry' */
   layout?: ChecklistLayout;
+  /** Names under the checklist tiles (default on); off = icon-only grid */
+  tileNames?: boolean;
+  /** Order of the overlay list and the "Can get now" rail; defaults to 'nearest' */
+  availableOrder?: ListOrder;
   availableFilters?: AvailableFilters;
   /** Show the category sidebar (default true) */
   showSidebar?: boolean;

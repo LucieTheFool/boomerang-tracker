@@ -145,6 +145,7 @@ export class Tracker {
         if (c.countsToward100) { doneA += Math.min(value ?? 0, max); totalA += max; }
         categories.push({ id: c.id, label: c.label, part: c.part, countsToward100: c.countsToward100, kind: 'counter', note: c.note,
           items: [], done: Math.min(value ?? 0, max), total: max, value, max, counterConfidence: ctr?.confidence,
+          unit: ctr?.unit, displayUnit: ctr?.displayUnit,
           // One display row per known location: save-driven state like a list item, so
           // unmapped spots can be ticked by hand. Never counted (the head count is the save count).
           ...(c.items.length ? { spots: c.items.map(it => {

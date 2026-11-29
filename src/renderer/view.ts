@@ -23,8 +23,11 @@ export interface Card {
   value?: number | null;
   max?: number;
   counterConfidence?: string;
+  unit?: string;
+  displayUnit?: string;
   wide?: boolean;
   symbol?: string; // category symbol in the head (counter cards, which have no item tiles of their own)
+  sources: string[]; // checklist categories this card is built from (1:1 for unmerged cards)
 }
 
 const single = (c: TrackedCategory, item: TrackedItem): TileModel => ({ kind: 'single', key: item.id, categoryId: c.id, item });
@@ -51,7 +54,7 @@ export function buildCards(cats: TrackedCategory[]): Card[] {
     sources.forEach(s => used.add(s));
     const live = sections.filter(s => s.tiles.length);
     if (!live.length) return;
-    cards.push({ id, label, colorCat, part, kind: 'list', sections: live, ...count(live), ...extra });
+    cards.push({ id, label, colorCat, part, kind: 'list', sections: live, ...count(live), sources, ...extra });
   };
   const all = (id: string, style?: Section['style'], title?: string): Section => {
     const c = get(id);
@@ -110,9 +113,9 @@ export function buildCards(cats: TrackedCategory[]): Card[] {
     if (c.kind === 'counter') {
       // Counter cards: the save count in the head, plus one tile per known location (spots).
       const sections: Section[] = c.spots?.length ? [{ title: 'Locations', tiles: c.spots.map(i => single(c, i)) }] : [];
-      cards.push({ id: c.id, label: c.label, colorCat: c.id, part: c.part, kind: 'counter', symbol: categorySymbol(c.id), sections, done: c.done, total: c.total, value: c.value, max: c.max, counterConfidence: c.counterConfidence });
+      cards.push({ id: c.id, label: c.label, colorCat: c.id, part: c.part, kind: 'counter', symbol: categorySymbol(c.id), sections, done: c.done, total: c.total, value: c.value, max: c.max, counterConfidence: c.counterConfidence, unit: c.unit, displayUnit: c.displayUnit, sources: [c.id] });
     } else {
-      push(c.id, c.label, c.id, c.part, [all(c.id)], { hint: c.hint });
+      push(c.id, c.label, c.id, c.part, [all(c.id)], { hint: c.hint }, [c.id]);
     }
   }
   // Keep Part A cards in the order above, then B and C.

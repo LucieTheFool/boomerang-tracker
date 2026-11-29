@@ -1472,7 +1472,8 @@
           "number": 13,
           "name": "Bomb Bag",
           "iconId": "bomb_bag",
-          "detect": null
+          "detect": null,
+          "sameAs": "capacity.bomb_bag"
         },
         {
           "id": "items.bombchus",
@@ -1500,28 +1501,32 @@
           "number": 17,
           "name": "Din's Fire",
           "iconId": "dins_fire",
-          "detect": null
+          "detect": null,
+          "sameAs": "great_fairies.death_mountain_summit_magic_meter_dins_fire"
         },
         {
           "id": "items.farores_wind",
           "number": 18,
           "name": "Farore's Wind",
           "iconId": "farores_wind",
-          "detect": null
+          "detect": null,
+          "sameAs": "great_fairies.zoras_fountain_farores_wind"
         },
         {
           "id": "items.nayrus_love",
           "number": 19,
           "name": "Nayru's Love",
           "iconId": "nayrus_love",
-          "detect": null
+          "detect": null,
+          "sameAs": "great_fairies.desert_colossus_nayrus_love"
         },
         {
           "id": "items.double_magic",
           "number": 20,
           "name": "Double Magic",
           "iconId": "double_magic",
-          "detect": null
+          "detect": null,
+          "sameAs": "great_fairies.death_mountain_crater_double_magic"
         },
         {
           "id": "items.lenses_of_truth",
@@ -1658,6 +1663,20 @@
           "number": 9,
           "name": "Bunny Hood sold",
           "iconId": "bunny_hood",
+          "detect": null
+        },
+        {
+          "id": "masks.zora_mask",
+          "number": 10,
+          "name": "Zora Mask",
+          "iconId": "mask",
+          "detect": null
+        },
+        {
+          "id": "masks.gerudo_mask",
+          "number": 11,
+          "name": "Gerudo Mask",
+          "iconId": "mask",
           "detect": null
         }
       ]
@@ -3155,27 +3174,13 @@
       ]
     },
     {
-      "id": "extra_masks",
-      "label": "Zora & Gerudo Masks",
+      "id": "my_play_data_playtime",
+      "label": "Playtime (My Play Data)",
       "part": "C",
       "countsToward100": false,
-      "kind": "list",
-      "items": [
-        {
-          "id": "extra_masks.zora_mask",
-          "number": 1,
-          "name": "Zora Mask",
-          "iconId": "mask",
-          "detect": null
-        },
-        {
-          "id": "extra_masks.gerudo_mask",
-          "number": 2,
-          "name": "Gerudo Mask",
-          "iconId": "mask",
-          "detect": null
-        }
-      ]
+      "kind": "counter",
+      "max": 216000,
+      "items": []
     }
   ]
 }

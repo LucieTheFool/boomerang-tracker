@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.7.0 (2026-11-29)
+
+A rebuilt interface, an overlay you can tailor, and lists that put the closest things first.
+
+### New
+
+- **Nearest first.** "Can get now" and the overlay sort by how many areas away each check is from
+  where you are (counting the exits you can use and the warp songs you know), with "Here" and
+  "N areas away" headers. Switch back to "By area" in Settings.
+- **Overlay options.** Pick which categories the overlay shows, separately from the main window
+  (Settings → Categories has a Main window and an Overlay tick for each), choose which sections it
+  shows, how many rows, and the text size. Changes apply to an open overlay right away.
+- **This week.** A recap of what you collected over the last 7 days, by category and by day, with
+  a "Copy as text" button. Built only from the local change log.
+- **Playtime.** Your play time from the save (Zelda Notes' play data), shown in hours.
+- **Mapping tab** in the developer tools: how each checklist row is read from the save, how sure we
+  are, and what your current save says.
+
+### Changed
+
+- **New interface.** Rebuilt on Tailwind with a cleaner sidebar, cards, a "Can get now" rail with
+  filters and a details panel, and a restyled overlay. Tile names wrap at whole words.
+- **Zora and Gerudo masks** are now in Masks (counted toward 100%): they're free at the Happy Mask
+  Shop once you have the Mask of Truth, so they tick when you get it.
+- **No double entries.** A pickup that two categories both track (the Great Fairy spells and Double
+  Magic, the Bomb Bag) appears once in the overlay and "Can get now".
+
+### Fixed
+
+- The Desert Colossus bean patch is read from the save, so all ten bean spots are tracked and the
+  Colossus bean-platform checks no longer guess.
+- The Settings window scrolls again.
+
 ## 0.6.0 (2026-11-27)
 
 The biggest update so far: the tracker can now update itself (only if you opt in), follows every

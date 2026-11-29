@@ -5,17 +5,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseGameData, GameDataFile } from '../src/gamedata/parser.js';
-import { evaluate, evaluateCounter, Rule, CounterRule, readValue } from '../src/gamedata/detect.js';
+import { evaluateCounter, readValue, State } from '../src/gamedata/detect.js';
+import { evaluateItem, type SaveMapping, type Checklist } from '../src/core/mapping-report.js';
 
-interface MapEntry { label: string; detect: Rule | null; confidence: string; evidence: string }
-const mapping = JSON.parse(fs.readFileSync('data/save-mapping.json', 'utf8')) as {
-  entries: Record<string, MapEntry>;
-  counters: Record<string, CounterRule & { confidence: string }>;
-  derived: Record<string, { name?: string; scale?: number }>;
-};
-const checklist = JSON.parse(fs.readFileSync('data/checklist.json', 'utf8')) as {
-  categories: { id: string; label: string; part: string; kind: string; max?: number; items: { id: string; number: number; name: string }[] }[];
-};
+const mapping = JSON.parse(fs.readFileSync('data/save-mapping.json', 'utf8')) as SaveMapping;
+const checklist = JSON.parse(fs.readFileSync('data/checklist.json', 'utf8')) as Checklist;
 
 const args = process.argv.slice(2);
 const all = args.includes('--all');
@@ -50,11 +44,10 @@ for (const c of checklist.categories) {
   rows.push(`| ${c.label} | ${c.part} | ${mapped}/${c.items.length} | ${confStr} |`);
   console.log(`## ${c.label} (part ${c.part}): ${mapped}/${c.items.length} mapped — ${confStr}`);
   for (const it of c.items) {
-    const e = mapping.entries[it.id];
-    const states = saves.map(g => (e?.detect ? evaluate(e.detect, g) : null));
+    const states: (State | null)[] = saves.map(g => evaluateItem(it, mapping, g).state);
     if (states.includes('unknown')) missingKeys++;
     if (all || states.includes('unknown')) {
-      console.log(`  ${states.map(s => (s ? sym[s] : ' ')).join('  ')}   ${String(it.number).padStart(3)} ${it.name.slice(0, 60).padEnd(60)} ${e?.detect ? e.confidence : ''}`);
+      console.log(`  ${states.map(s => (s ? sym[s] : ' ')).join('  ')}   ${String(it.number).padStart(3)} ${it.name.slice(0, 60).padEnd(60)} ${mapping.entries[it.id]?.detect ? mapping.entries[it.id].confidence : ''}`);
     }
   }
   if (all) console.log();

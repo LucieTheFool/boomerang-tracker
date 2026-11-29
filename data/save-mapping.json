@@ -747,8 +747,12 @@
     },
     "magic_beans_planted.010": {
       "label": "Desert Colossus (Spirit Temple)",
-      "confidence": "guess",
-      "evidence": "Not mapped yet: no planting seen at Desert Colossus. Plant one with the tracker open and look for the new Bool in the change log (bean count drops by 1 at the same moment)."
+      "detect": {
+        "key": "0x2A1C58CE",
+        "eq": true
+      },
+      "confidence": "likely",
+      "evidence": "Change log 2026-11-28T20:28:33Z in DesertColossus_Child: Bool 0x2A1C58CE turned true at the same moment PouchData.Item_MagicBean.StockNum went 1 -> 0, matching the pattern of the other nine patches. True in all six current slots."
     },
     "key_items.gerudo_membership_card": {
       "label": "Gerudo Membership Card",
@@ -2208,21 +2212,35 @@
       "confidence": "likely",
       "evidence": "In-game (grant session on Hookshot, 2026-11-18, user-verified): granting IsGet.Armor_Child_Mask_Amiibo1 puts the Young Zelda Mask in the inventory (mask identity from online sources, confirmed in-game; the Young Zelda amiibo's mask); flag written and read back in the same session. Set at likely, not confirmed: the grant wrote several keys at once, so this flag is not yet isolated as the one the game reads for detection; the flag is hash-pinned (0x09DF9D25, murmur3) against the oot-switch2-reference key table. A dedicated grant diff is the path to confirmed"
     },
-    "extra_masks.zora_mask": {
+    "masks.zora_mask": {
       "label": "Zora Mask",
       "detect": {
-        "name": "IsGet.Armor_Child_Mask_Zora"
+        "any": [
+          {
+            "name": "IsGet.Armor_Child_Mask_Truth"
+          },
+          {
+            "name": "IsGet.Armor_Child_Mask_Zora"
+          }
+        ]
       },
       "confidence": "likely",
-      "evidence": "In-game (grant session on Hookshot, 2026-11-17, user-verified): granting IsGet.Armor_Child_Mask_Zora together with its PouchData stock and HavePlayedGetEvent keys put the Zora Mask in the inventory; which of those keys the inventory reads is not yet isolated"
+      "evidence": "In the remake, free from the Happy Mask Shop once you have the Mask of Truth (end of main mask quest). Complete when the mask quest is done OR the mask itself was ever taken."
     },
-    "extra_masks.gerudo_mask": {
+    "masks.gerudo_mask": {
       "label": "Gerudo Mask",
       "detect": {
-        "name": "IsGet.Armor_Child_Mask_Gerudo"
+        "any": [
+          {
+            "name": "IsGet.Armor_Child_Mask_Truth"
+          },
+          {
+            "name": "IsGet.Armor_Child_Mask_Gerudo"
+          }
+        ]
       },
       "confidence": "likely",
-      "evidence": "In-game (grant session on Hookshot, 2026-11-17, user-verified): granting IsGet.Armor_Child_Mask_Gerudo together with its PouchData stock and HavePlayedGetEvent keys put the Gerudo Mask in the inventory; which of those keys the inventory reads is not yet isolated"
+      "evidence": "In the remake, free from the Happy Mask Shop once you have the Mask of Truth (end of main mask quest). Complete when the mask quest is done OR the mask itself was ever taken."
     },
     "gold_skulltulas.001": {
       "label": "Great Deku Tree",
@@ -3597,11 +3615,24 @@
         {
           "key": "0x562FAB76",
           "eq": true
+        },
+        {
+          "key": "0x2A1C58CE",
+          "eq": true
         }
       ],
       "cap": 10,
       "confidence": "likely",
-      "evidence": "Counts the per-patch planted flags (9 known; Desert Colossus not yet seen). See the magic_beans_planted.* entries."
+      "evidence": "Counts the per-patch planted flags (all 10 known). See the magic_beans_planted.* entries."
+    },
+    "my_play_data_playtime": {
+      "value": {
+        "key": "0xE573F564"
+      },
+      "unit": "seconds",
+      "displayUnit": "hours",
+      "confidence": "likely",
+      "evidence": "u32 field 0xE573F564 (no name in the key table) increases by exactly the wall-clock time between same-slot snapshots: slot_00 367->716->1385 (23:01:20/23:06:57/23:18:05, 2026-11-10), slot_05 799->1153->1456 (23:08:23/23:14:17/23:19:29); a fresh 2026-11-15 save reads 187-282 seconds right after the intro. zootr-nx (MIT) reads the same constant as PLAY_TIME (zootr@night.rs:142). Units: seconds of wall-clock time; AFK counts. The related Int64 0xCE97845E tracks it minus a session-constant offset (156 on 2026-11-10, 158 on 2026-11-15) and is not the canonical value. In-game display comparison pending (Zelda Notes -> My Play Data)."
     }
   },
   "derived": {

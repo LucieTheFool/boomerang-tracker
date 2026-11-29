@@ -1085,9 +1085,7 @@
     },
     "heart_pieces#32": {
       "age": "adult",
-      "needs": "Requiem and BeanPlanted_DesertColossus",
-      "unsure": true,
-      "note": "The Desert Colossus bean's planted flag isn't mapped yet, so this only checks that you own a bean."
+      "needs": "Requiem and BeanPlanted_DesertColossus"
     },
     "heart_pieces#33": {
       "needs": "adult or MetZelda",
@@ -1506,9 +1504,7 @@
     "gold_skulltulas#90": {
       "age": "adult",
       "night": true,
-      "needs": "BeanPlanted_DesertColossus or Longshot",
-      "unsure": true,
-      "note": "The Desert Colossus bean's planted flag isn't mapped yet, so the bean route only checks that you own a bean."
+      "needs": "BeanPlanted_DesertColossus or Longshot"
     },
     "gold_skulltulas#91": {
       "age": "child",
@@ -1847,6 +1843,16 @@
       "age": "child",
       "needs": "BunnyHeld and AllStones",
       "note": "Sell the Bunny Hood to the running man in Hyrule Field; only after all three Spiritual Stones, and the shop lends the Mask of Truth after."
+    },
+    "masks#10": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "BunnySold"
+    },
+    "masks#11": {
+      "region": "Hyrule Castle Town",
+      "age": "child",
+      "needs": "BunnySold"
     },
     "bottles#1": {
       "region": "Hyrule Castle Town",

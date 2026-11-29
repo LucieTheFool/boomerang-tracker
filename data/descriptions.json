@@ -1226,11 +1226,11 @@
     "amiibo_masks.young_zelda": {
       "where": "Scan the matching amiibo. Not needed for 100%."
     },
-    "extra_masks.zora_mask": {
-      "where": "Cosmetic remake extra; where to get it is not recorded yet. Not needed for 100%."
+    "masks.zora_mask": {
+      "where": "Free from the Happy Mask Shop once you have the Mask of Truth."
     },
-    "extra_masks.gerudo_mask": {
-      "where": "Cosmetic remake extra; where to get it is not recorded yet. Not needed for 100%."
+    "masks.gerudo_mask": {
+      "where": "Free from the Happy Mask Shop once you have the Mask of Truth."
     },
     "room_keys.forest_temple_1": {
       "where": "A small key in a room of the Forest Temple."

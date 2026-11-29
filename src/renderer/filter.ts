@@ -8,9 +8,25 @@ export function normalize(text: string): string {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
 }
 
-/** An entry as its chip shows it: "Lake Hylia: Tunnel" -> "Tunnel", Skulltulas with their number. */
-export function entryLabel(a: AvailableEntry): string {
-  return `${a.categoryId === 'gold_skulltulas' ? `GS ${a.number}: ` : ''}${a.name.replace(/^[^:]+: /, '')}`;
+/** An entry as its chip shows it, keeping the category/area prefix to avoid same-name collisions (finding 4). */
+export function entryLabel(a: AvailableEntry, visibleRows: AvailableEntry[]): string {
+  // Extract the short name (strip "Area: " prefix)
+  const shortName = a.name.includes(': ') ? a.name.split(': ').slice(1).join(': ') : a.name;
+
+  // Check if any other visible row would have the same short name
+  const hasCollision = visibleRows.some(other => {
+    if (other.id === a.id) return false; // Don't compare with self
+    const otherShortName = other.name.includes(': ') ? other.name.split(': ').slice(1).join(': ') : other.name;
+    return otherShortName === shortName;
+  });
+
+  // For Skulltulas, use "GS n: " prefix
+  if (a.categoryId === 'gold_skulltulas') {
+    return hasCollision ? `GS ${a.number}: ${a.name}` : `GS ${a.number}: ${shortName}`;
+  }
+
+  // Keep the area prefix only when there's a collision
+  return hasCollision ? a.name : shortName;
 }
 
 /** A search of only spaces or punctuation counts as no search. */
@@ -33,7 +49,7 @@ export function filterCanGetNow(rows: AvailableEntry[], filters: Partial<Availab
     if (nightOnly && r.night !== true) return false;
     if (hereOnly && r.here !== true) return false;
     if (!words.length) return true;
-    const fields = [entryLabel(r), r.name, r.region].map(f => normalize(f).replace(/ /g, ''));
+    const fields = [entryLabel(r, rows), r.name, r.region].map(f => normalize(f).replace(/ /g, ''));
     return words.every(w => fields.some(f => f.includes(w)));
   });
 }

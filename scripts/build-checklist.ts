@@ -27,6 +27,7 @@ function publicCopy(cats: Category[]): Category[] {
         newInRemake: it.newInRemake,
         iconId: located ? it.iconId : it.iconId,
         detect: null,
+        sameAs: it.sameAs,
       };
     }),
   }));
@@ -44,6 +45,7 @@ interface Item {
   newInRemake?: boolean;
   iconId: string;
   detect: null;
+  sameAs?: string; // row id of the same in-game event in another category
 }
 interface Category {
   id: string;

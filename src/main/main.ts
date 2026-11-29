@@ -3,7 +3,7 @@ import { app, BrowserWindow, ipcMain, dialog, shell, Menu, globalShortcut, scree
 import path from 'node:path';
 import fs from 'node:fs';
 import { Controller } from './controller.js';
-import type { OverlayMode } from '../shared/types.js';
+import { clampOverlayMaxRows, clampOverlayTextScale, cleanOverlaySections, overlayView, type OverlayMode, type OverlaySections } from '../shared/types.js';
 import { SettingsStore } from './settings.js';
 import { Updater } from './updater.js';
 import { PadWatcher } from './gamepad.js';
@@ -112,7 +112,7 @@ function applyOverlaySettings() {
 
 function publishOverlay(visible = !!overlay?.isVisible()) {
   const o = settings.data.overlay;
-  controller.patch({ overlay: { visible, locked: o.locked, opacity: o.opacity, mode: o.mode } });
+  controller.patch({ overlay: { visible, locked: o.locked, opacity: o.opacity, mode: o.mode, ...overlayView(o) } });
 }
 
 function toggleOverlay() {
@@ -238,14 +238,23 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('state:get', () => controller.state);
   ipcMain.handle('prefs:get', () => settings.data.ui);
-  ipcMain.handle('prefs:set', (_e, ui) => { settings.update(s => (s.ui = ui)); return settings.data.ui; });
+  ipcMain.handle('prefs:set', (e, ui) => {
+    settings.update(s => (s.ui = ui));
+    const updated = settings.data.ui;
+    for (const w of BrowserWindow.getAllWindows()) {
+      if (w.webContents !== e.sender) w.webContents.send('prefs:changed', updated);
+    }
+    return updated;
+  });
   ipcMain.handle('slot:pin', (_e, name: string | null) => controller.pinSlot(name));
   ipcMain.handle('manual:toggle', (_e, id: string) => controller.toggleManual(id));
   ipcMain.handle('dev:set', (_e, on: boolean) => controller.setDevPanel(on));
+  ipcMain.handle('dev:mapping-report', () => controller.getMappingReport());
   ipcMain.handle('wip:set', (_e, on: boolean) => controller.setWipFeatures(on));
   ipcMain.handle('live:set', (_e, on: boolean) => controller.setLiveEnabled(on));
   ipcMain.handle('log:set', (_e, on: boolean) => controller.setChangeLog(on));
   ipcMain.handle('log:open', () => shell.openPath(controller.logDir()));
+  ipcMain.handle('recap:get', (_e, days?: number) => controller.getRecap(days));
   ipcMain.handle('snapshot:take', (_e, label: string) => controller.takeSnapshot(label));
   ipcMain.handle('snapshot:open-folder', () => shell.openPath(controller.paths.snapshots));
   ipcMain.handle('identify:answer', (_e, reqId: string, itemIds: string[]) => controller.answerIdentify(reqId, itemIds));
@@ -255,10 +264,13 @@ app.whenReady().then(async () => {
   ipcMain.handle('overlay:toggle', () => toggleOverlay());
   ipcMain.handle('overlay:lock', () => toggleOverlayLock());
   ipcMain.handle('settings:open', () => openSettingsWindow());
-  ipcMain.handle('overlay:set', (_e, p: { opacity?: number; mode?: OverlayMode }) => {
+  ipcMain.handle('overlay:set', (_e, p: { opacity?: number; mode?: OverlayMode; sections?: OverlaySections; maxRows?: number; textScale?: number }) => {
     settings.update(s => {
       if (p.opacity !== undefined) s.overlay.opacity = Math.min(1, Math.max(0.2, p.opacity));
       if (p.mode) s.overlay.mode = p.mode;
+      if (p.sections !== undefined) s.overlay.sections = cleanOverlaySections(p.sections);
+      if (p.maxRows !== undefined) s.overlay.maxRows = clampOverlayMaxRows(p.maxRows);
+      if (p.textScale !== undefined) s.overlay.textScale = clampOverlayTextScale(p.textScale);
     });
     applyOverlaySettings();
     publishOverlay();

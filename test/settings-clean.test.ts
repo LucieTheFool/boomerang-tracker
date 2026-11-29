@@ -6,6 +6,7 @@ import { DEFAULTS, SettingsStore, cleanFilters, cleanHotkeys, cleanLive, cleanOv
 import { cleanPadToggle } from '../src/main/gamepad-logic';
 import { NO_FILTERS } from '../src/shared/types';
 import { NO_FILTERS as RENDERER_NO_FILTERS } from '../src/renderer/filter';
+import { PART_B_CATEGORIES, PART_C_CATEGORIES } from '../src/shared/checklist-parts';
 
 const GARBAGE: [string, unknown][] = [['null', null], ['undefined', undefined], ['a number', 7], ['a string', 'abc'], ['an array', [1, 'x']], ['true', true]];
 
@@ -28,7 +29,8 @@ describe('cleanLive', () => {
 describe('cleanUi', () => {
   it('keeps good values and unknown fields', () => {
     const ui = {
-      hideCollected: true, hiddenCategories: ['a'], sidebarHidden: ['s'], collapsed: ['b'], showParts: { B: false, C: true, D: 'kept' }, availableHeight: 240.5,
+      hideCollected: true, mainHidden: ['a'], overlayHidden: ['o'], sidebarHidden: ['s'], collapsed: ['b'],
+      availableHeight: 240.5,
       availableFilters: { search: 'x', area: 'Kokiri Forest', category: 'Heart Pieces', age: 'adult', nightOnly: true, hereOnly: true, later: 1 },
       later: { nested: true },
     };
@@ -37,22 +39,23 @@ describe('cleanUi', () => {
 
   it.each([
     ['hideCollected', 'yes', false],
-    ['hiddenCategories', 'a', []],
+    ['mainHidden', 'a', [...PART_C_CATEGORIES]],
     ['collapsed', { 0: 'a' }, []],
-    ['showParts', 'B', { B: true, C: false }],
+    ['overlayHidden', 'a', null],
   ])('repairs %s', (field, bad, good) => {
     expect(cleanUi({ [field]: bad })).toEqual({ ...DEFAULTS.ui, [field]: good });
   });
 
   it('keeps the strings of a mixed list', () => {
-    const ui = cleanUi({ hiddenCategories: ['a', 1, null, 'b'], collapsed: [{}, 'c'] });
-    expect(ui.hiddenCategories).toEqual(['a', 'b']);
+    const ui = cleanUi({ mainHidden: ['a', 1, null, 'b'], collapsed: [{}, 'c'] });
+    expect(ui.mainHidden).toEqual(['a', 'b']);
     expect(ui.collapsed).toEqual(['c']);
   });
 
-  it('repairs each part on its own', () => {
-    expect(cleanUi({ showParts: { B: false, C: 'yes' } }).showParts).toEqual({ B: false, C: false });
-    expect(cleanUi({ showParts: { B: 1, C: true } }).showParts).toEqual({ B: true, C: true });
+  it('migrates the old showParts gate into mainHidden', () => {
+    expect(cleanUi({ showParts: { B: false, C: 'yes' } }).mainHidden).toEqual([...PART_B_CATEGORIES, ...PART_C_CATEGORIES]);
+    expect(cleanUi({ showParts: { B: true, C: true } }).mainHidden).toEqual([]);
+    expect(cleanUi({ showParts: { B: false } }).overlayHidden).toBeNull();
   });
 
   it.each([['a string', '200'], ['zero', 0], ['negative', -5], ['NaN', NaN], ['infinite', Infinity], ['null', null]])('drops an availableHeight that is %s', (_n, bad) => {
@@ -66,9 +69,8 @@ describe('cleanUi', () => {
   it('leaves absent optional fields absent', () => expect(cleanUi({})).toEqual(DEFAULTS.ui));
 
   it('does not share lists with the defaults', () => {
-    cleanUi({}).hiddenCategories.push('x');
-    cleanUi({}).showParts.B = false;
-    expect(DEFAULTS.ui).toEqual({ hideCollected: false, hiddenCategories: [], sidebarHidden: [], collapsed: [], showParts: { B: true, C: false } });
+    cleanUi({}).mainHidden.push('x');
+    expect(DEFAULTS.ui).toEqual({ hideCollected: false, mainHidden: [...PART_C_CATEGORIES], overlayHidden: null, sidebarHidden: [], collapsed: [] });
   });
 });
 

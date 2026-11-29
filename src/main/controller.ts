@@ -8,6 +8,7 @@ import { loadNames } from '../gamedata/names.js';
 import { Tracker, ChecklistFile, MappingFile, DescriptionsFile, applyDescriptions, withCounterSpots } from '../core/tracker.js';
 import { regionsForArea } from '../core/areas.js';
 import { evaluateLogic, Logic, LogicFile } from '../core/logic.js';
+import { generateReport, type FullReport } from '../core/mapping-report.js';
 import { reachableSpots } from '../core/spots.js';
 import type { AvailableEntry, ItemLogic, TrackedCategory, TrackedItem } from '../shared/types.js';
 import { SaveWatcher } from './watcher.js';
@@ -18,7 +19,7 @@ import { keyOf } from '../gamedata/detect.js';
 import { CaptionCache, prettyArea, slotSummaryFromCaption } from './slot-summary.js';
 import { SettingsStore } from './settings.js';
 import { NO_PADS, padState } from './gamepad-logic.js';
-import type { AppState, Toast, SlotSummary } from '../shared/types.js';
+import { overlayView, type AppState, type Toast, type SlotSummary } from '../shared/types.js';
 
 export interface ControllerPaths {
   appDir: string; // holds data/ (and local/ in development)
@@ -85,7 +86,7 @@ export class Controller {
       canBeAdult: false,
       identify: settings.data.pendingIdentify,
       learnedCount: settings.data.learned.length,
-      overlay: { visible: false, locked: o.locked, opacity: o.opacity, mode: o.mode },
+      overlay: { visible: false, locked: o.locked, opacity: o.opacity, mode: o.mode, ...overlayView(o) },
       hotkeys: { ...settings.data.hotkeys, errors: [] },
       pad: padState(settings.data.padToggle, this.platform === 'win32' ? NO_PADS : { ...NO_PADS, supported: false, detail: 'Windows only for now' }),
       live: this.liveState(),
@@ -111,7 +112,7 @@ export class Controller {
     const distances = L.nearestDistances(currentRegion);
     const available: AvailableEntry[] = [];
     const entry = (c: TrackedCategory, it: TrackedItem, s: ItemLogic): AvailableEntry =>
-      ({ id: it.id, categoryId: c.id, categoryLabel: c.label, number: it.number, name: it.name, region: s.region, ages: s.ages, night: s.night, unsure: s.unsure, here: here.has(s.region), distance: distances.get(s.region) });
+      ({ id: it.id, categoryId: c.id, categoryLabel: c.label, number: it.number, name: it.name, region: s.region, ages: s.ages, night: s.night, unsure: s.unsure, here: here.has(s.region), distance: distances.get(s.region), sameAs: it.sameAs });
     for (const c of categories) {
       for (const it of [...c.items, ...(c.spots ?? [])]) {
         const s = statuses.get(it.id);
@@ -496,6 +497,12 @@ export class Controller {
   /** Folder holding the change logs (created if missing). */
   logDir() { fs.mkdirSync(this.log.dir, { recursive: true }); return this.log.dir; }
 
+  getRecap(days = 7) {
+    const { buildWeeklyRecap } = require('../core/recap.js');
+    const slot = this.state.slotMode === 'recent' ? (this.state.activeSlot ?? null) : null;
+    return buildWeeklyRecap(this.log.dir, slot, days);
+  }
+
   setDevPanel(on: boolean) {
     this.settings.update(s => (s.devPanel = on));
     this.state = { ...this.state, devPanel: on };
@@ -506,6 +513,12 @@ export class Controller {
     this.settings.update(s => (s.wipFeatures = on));
     this.state = { ...this.state, wipFeatures: on };
     this.emit();
+  }
+
+  getMappingReport(): FullReport | null {
+    const save = this.lastShown?.data;
+    if (!save) return null;
+    return generateReport(this.tracker.checklist, this.tracker.mapping, save);
   }
 
   // ---- snapshots (development aid for mapping)
