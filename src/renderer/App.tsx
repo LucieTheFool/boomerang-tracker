@@ -20,7 +20,7 @@ import { useUpdates, UpdatesSection, UpdateBanner } from './updates';
 import { wipCards } from './wip';
 import { NO_FILTERS, entryLabel, filterCanGetNow, filterChoices, hasActiveFilters } from './filter';
 import { CanGetNow } from './CanGetNow';
-import { DetailsPanel, StackDetailsPanel, MedalDetailsPanel } from './DetailsPanel';
+import { DetailsPanel, StackDetailsPanel, QuestDetailsPanel, MedalDetailsPanel } from './DetailsPanel';
 import { SettingsPanel as NewSettingsPanel } from './SettingsPanel';
 import { sortRows, distanceLabel, hasKnownDistances } from './order';
 import { Recap } from './Recap';
@@ -87,12 +87,13 @@ export function App() {
   };
 
   const cards = useMemo(() => (state ? buildCards(state.categories) : []), [state]);
-  type Selection = { stack: Extract<TileModel, { kind: 'stack' }> } | { medal: Extract<TileModel, { kind: 'medal' }> } | { cat: TrackedCategory; item: TrackedItem } | null;
+  type Selection = { stack: Extract<TileModel, { kind: 'stack' }> } | { medal: Extract<TileModel, { kind: 'medal' }> } | { quest: Extract<TileModel, { kind: 'quest' }> } | { cat: TrackedCategory; item: TrackedItem } | null;
   const selectedItem = useMemo((): Selection => {
     if (!state || !selected) return null;
     for (const card of cards) for (const s of card.sections) for (const t of s.tiles) {
       if (t.kind === 'stack' && t.key === selected) return { stack: t };
       if (t.kind === 'medal' && t.key === selected) return { medal: t };
+      if (t.kind === 'quest' && t.key === selected) return { quest: t };
     }
     for (const c of state.categories) for (const i of [...c.items, ...(c.spots ?? [])]) if (i.id === selected) return { cat: c, item: i };
     return null;
@@ -178,6 +179,8 @@ export function App() {
             {state.identify.length > 0 && <IdentifyCard q={state.identify[0]} more={state.identify.length - 1} onShow={setSelected} />}
             {selectedItem && 'stack' in selectedItem
               ? <StackDetailsPanel stack={selectedItem.stack} onShow={setSelected} onClose={() => setSelected(null)} />
+              : selectedItem && 'quest' in selectedItem
+              ? <QuestDetailsPanel quest={selectedItem.quest} onShow={setSelected} onClose={() => setSelected(null)} />
               : selectedItem && 'medal' in selectedItem
               ? <MedalDetailsPanel medal={selectedItem.medal} onClose={() => setSelected(null)} />
               : selectedItem ? <DetailsPanel cat={selectedItem.cat} item={selectedItem.item} dev={adv && state.devPanel} onClose={() => setSelected(null)} /> : null}
@@ -241,6 +244,8 @@ function CardView({ card, hideCollected, showUnconfirmedAchievements, selected, 
                     ? <Tile key={t.key} catId={t.categoryId} item={t.item} numbered={s.style === 'numbered'} tileNames={tileNames} selected={selected === t.item.id} onSelect={onSelect} />
                     : t.kind === 'stack'
                     ? <StackTile key={t.key} stack={t} tileNames={tileNames} selected={selected === t.key} onSelect={onSelect} />
+                    : t.kind === 'quest'
+                    ? <QuestTile key={t.key} quest={t} tileNames={tileNames} selected={selected === t.key} onSelect={onSelect} />
                     : <MedalTile key={t.key} medal={t} tileNames={tileNames} selected={selected === t.key} onSelect={onSelect} showUnconfirmed={showUnconfirmedAchievements} />)}
                   {!tiles.length && shown.length > 0 && hideCollected && <div className="muted small">All collected</div>}
                   {!shown.length && s.tiles.length > 0 && <div className="muted small">Nothing confirmed yet. Turn on 'Show unconfirmed achievements' in Settings to see the rest.</div>}
@@ -276,6 +281,42 @@ function StackTile({ stack, selected, onSelect, tileNames }: { stack: Extract<Ti
         {stack.members.map((m, i) => (
           <span key={m.item.id}>{i > 0 && <br />}{m.item.done ? '✓' : '·'} {m.item.name}</span>
         ))}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** One tile for a quest object (pickup + turn-in shown as one with state progression). */
+function QuestTile({ quest, selected, onSelect, tileNames }: { quest: Extract<TileModel, { kind: 'quest' }>; selected: boolean; onSelect: (id: string) => void; tileNames: boolean }) {
+  const { pickup, turnIn } = quest;
+  const done = pickup.done && turnIn.done ? 2 : pickup.done ? 1 : 0;
+  const state = done === 2 ? 'done' : done === 1 ? 'partial' : 'todo';
+  const icon = icons.get(pickup.iconId, quest.categoryId, pickup.name);
+  const url = pickup.iconId ? itemIcons[pickup.iconId] : undefined;
+  const cls = ['tile', 'quest', state, pickup.justCollected || turnIn.justCollected ? 'glow' : '', selected ? 'selected' : '', tileNames ? '' : 'nolabel'].join(' ');
+  const label = pickup.name;
+  const tip = `${label}: ${done === 2 ? 'turned in' : done === 1 ? 'picked up' : 'not started'}`;
+  return (
+    <Tooltip delayDuration={300}>
+      <TooltipTrigger asChild>
+        <button className={cls} style={{ ['--c' as string]: icon.color }} onClick={() => onSelect(quest.key)}
+          aria-label={tileNames ? undefined : tip}
+          title={`${tip}\n${pickup.done ? '✓' : '·'} ${pickup.name}\n${turnIn.done ? '✓' : '·'} ${turnIn.name}`}>
+          <span className="glyph">
+            {url ? <img className="tile-icon" src={url} width={32} height={32} alt="" /> : icon.symbol ? <Symbol name={icon.symbol} size={32} /> : <span style={{ fontSize: '24px' }}>{icon.glyph}</span>}
+          </span>
+          {done > 0 && <span className="badge">{done}/2</span>}
+          <span className="pips">
+            <i className={pickup.done ? 'on' : ''} />
+            <i className={turnIn.done ? 'on' : ''} />
+          </span>
+          {tileNames && <span className="tile-label">{shortLabel(label)}</span>}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <b>{tip}</b>
+        <span><br />{pickup.done ? '✓' : '·'} {pickup.name}</span>
+        <span><br />{turnIn.done ? '✓' : '·'} {turnIn.name}</span>
       </TooltipContent>
     </Tooltip>
   );

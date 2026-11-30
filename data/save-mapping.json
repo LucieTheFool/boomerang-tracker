@@ -2196,16 +2196,16 @@
       "confidence": "likely",
       "evidence": "Flag name from game files: DungeonInfo.InsideGanonCastle.IsGetBossKey"
     },
-    "amiibo_masks.young_link": {
-      "label": "Young Link amiibo mask",
+    "masks.fairy_kid_mask": {
+      "label": "Fairy-Kid Mask (Young Link amiibo)",
       "detect": {
         "name": "IsGet.Armor_Child_Mask_Amiibo0"
       },
       "confidence": "likely",
       "evidence": "In-game (grant session on Hookshot, 2026-11-18, user-verified): granting IsGet.Armor_Child_Mask_Amiibo0 puts the Fairy Kid Mask in the inventory - the mask the Young Link amiibo grants; flag written and read back in the same session. Set at likely, not confirmed: the grant wrote several keys at once, so this flag is not yet isolated as the one the game reads for detection; the flag is hash-pinned (0x06F13BB2, murmur3) against the oot-switch2-reference key table. A dedicated grant diff is the path to confirmed"
     },
-    "amiibo_masks.young_zelda": {
-      "label": "Young Zelda amiibo mask",
+    "masks.princess_mask": {
+      "label": "Princess Mask (Young Zelda amiibo)",
       "detect": {
         "name": "IsGet.Armor_Child_Mask_Amiibo1"
       },

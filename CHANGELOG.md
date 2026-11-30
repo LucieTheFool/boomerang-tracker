@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.1 (2026-11-30)
+
+### Changed
+
+- **Quest tiles:** each quest object's pickup and turn-in now share one tile that shows where you
+  are (not started, holding it, handed in), like the upgrade and medal tiles. This covers the mask
+  sales, both trading sequences and the bottle quests. Both steps still count toward 100%.
+  "Can get now" and the overlay list only the next step.
+- **Amiibo masks** (Fairy-Kid Mask and Princess Mask) are now in Masks. They don't count toward 100%.
+
 ## 0.8.0 (2026-11-30)
 
 Achievements, the amiibo masks, and Rekarina's playthroughs.

@@ -17,7 +17,8 @@ describe('logic.json', () => {
     expect(lintLogic(logic, new Set(rows.map((r: { key: string }) => r.key)))).toEqual([]);
   });
   it('covers every Part A checklist row', () => {
-    expect(partA.filter((k: string) => !logic.locations[k])).toEqual([]);
+    const noLogic = new Set(['masks#12', 'masks#13']); // amiibo masks
+    expect(partA.filter((k: string) => !logic.locations[k] && !noLogic.has(k))).toEqual([]);
   });
   it('names missing requirements the way players know them', () => {
     expect(missingLabel(logic, 'Explosives')).toBe('Bombs or Bombchus');

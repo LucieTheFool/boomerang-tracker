@@ -28,6 +28,10 @@ export interface TrackedItem {
   logic?: ItemLogic;
   /** Row id of the same in-game event in another category (for deduplication). */
   sameAs?: string;
+  /** For quest chains: this turn-in is stage 2 of the pickup row with this id. */
+  stageOf?: string;
+  /** Override the category's countsToward100 setting for this individual item (amiibo masks). */
+  countsToward100?: boolean;
 }
 
 export interface ItemLogic {

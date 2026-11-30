@@ -84,8 +84,9 @@ npm test
   Your current area is live too. At the title screen or in another save file it falls back to the
   save files on its own. Details in [docs/live-memory.md](docs/live-memory.md).
 - **Quests to the end:** every quest object shows both the pickup and the turn-in (trading
-  sequences, mask sales, Ruto's Letter, the Cucco Lady, the Poe Collector), and the next step of a
-  chain only shows up once the previous one is handed in.
+  sequences, mask sales, Ruto's Letter, the Cucco Lady, the Poe Collector) in one tile that shows whether you're
+  holding it or have handed it in, and the next step of a chain only shows up once the previous
+  one is handed in.
 - **Magic Beans:** each of the ten planting spots, planted or not. Reachable empty patches show up
   in "Can get now" and the overlay as a reminder.
 - **"Which one was it?"** For Gold Skulltulas and heart pieces the save doesn't say which spot is

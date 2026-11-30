@@ -13,7 +13,7 @@ export interface ChecklistFile {
     tiers?: Array<{ name: string; threshold: number }>;
     unit?: string;
     displayUnit?: string;
-    items: { id: string; number: number; name: string; chapter?: string; region?: string; requirement?: string; details?: Record<string, string>; newInRemake?: boolean; iconId: string; where?: string }[];
+    items: { id: string; number: number; name: string; chapter?: string; region?: string; requirement?: string; details?: Record<string, string>; newInRemake?: boolean; iconId: string; where?: string; countsToward100?: boolean }[];
   }[];
 }
 
@@ -191,7 +191,10 @@ export class Tracker {
         };
       });
       const done = items.filter(i => i.done).length;
-      if (c.countsToward100) { doneA += done; totalA += items.length; }
+      // Count toward 100%: respect per-item override (amiibo masks), else use category setting.
+      const counted = items.filter(i => (i.countsToward100 ?? c.countsToward100));
+      const doneCounted = counted.filter(i => i.done).length;
+      if (c.countsToward100) { doneA += doneCounted; totalA += counted.length; }
       categories.push({ id: c.id, label: c.label, part: c.part, countsToward100: c.countsToward100, kind: 'list', note: c.note, items, done, total: items.length });
     }
 

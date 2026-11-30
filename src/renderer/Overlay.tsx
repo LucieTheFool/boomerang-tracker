@@ -266,7 +266,14 @@ function Remaining({ state, hiddenCats, maxRows, order }: { state: AppState; hid
   const regions = new Set(state.areaRegions);
   const itemsHere = state.categories
     .filter(c => !hiddenCats.has(c.id))
-    .flatMap(c => c.items.filter(i => !i.done && i.chapter && regions.has(i.chapter)));
+    .flatMap(c => c.items.filter(i => {
+      if (i.stageOf) return false; // skip turn-ins; they're merged into pickups
+      if (!i.chapter || !regions.has(i.chapter)) return false;
+      // For pickups: show if not done, or if done but turn-in isn't done
+      if (!i.done) return true;
+      const turnIn = c.items.find(t => t.stageOf === i.id);
+      return turnIn && !turnIn.done && turnIn.chapter && regions.has(turnIn.chapter);
+    }));
   const deduped = dedupeSameAs(itemsHere, cat => !hiddenCats.has(cat));
   const rows = state.categories
     .filter(c => !hiddenCats.has(c.id))

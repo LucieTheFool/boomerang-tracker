@@ -1642,28 +1642,32 @@
           "number": 6,
           "name": "Keaton Mask sold",
           "iconId": "keaton_mask",
-          "detect": null
+          "detect": null,
+          "stageOf": "masks.keaton_mask"
         },
         {
           "id": "masks.skull_mask_sold",
           "number": 7,
           "name": "Skull Mask sold",
           "iconId": "skull_mask",
-          "detect": null
+          "detect": null,
+          "stageOf": "masks.skull_mask"
         },
         {
           "id": "masks.spooky_mask_sold",
           "number": 8,
           "name": "Spooky Mask sold",
           "iconId": "spooky_mask",
-          "detect": null
+          "detect": null,
+          "stageOf": "masks.spooky_mask"
         },
         {
           "id": "masks.bunny_hood_sold",
           "number": 9,
           "name": "Bunny Hood sold",
           "iconId": "bunny_hood",
-          "detect": null
+          "detect": null,
+          "stageOf": "masks.bunny_hood"
         },
         {
           "id": "masks.zora_mask",
@@ -1678,6 +1682,22 @@
           "name": "Gerudo Mask",
           "iconId": "mask",
           "detect": null
+        },
+        {
+          "id": "masks.fairy_kid_mask",
+          "number": 12,
+          "name": "Fairy-Kid Mask (Young Link amiibo)",
+          "iconId": "mask",
+          "detect": null,
+          "countsToward100": false
+        },
+        {
+          "id": "masks.princess_mask",
+          "number": 13,
+          "name": "Princess Mask (Young Zelda amiibo)",
+          "iconId": "mask",
+          "detect": null,
+          "countsToward100": false
         }
       ]
     },
@@ -1729,21 +1749,24 @@
           "number": 6,
           "name": "Ruto's Letter shown to King Zora",
           "iconId": "bottle",
-          "detect": null
+          "detect": null,
+          "stageOf": "bottles.rutos_letter_bottle"
         },
         {
           "id": "bottles.seven_cuccos_returned",
           "number": 7,
           "name": "All seven Cuccos returned",
           "iconId": "bottle",
-          "detect": null
+          "detect": null,
+          "stageOf": "bottles.cucco_lady_bottle"
         },
         {
           "id": "bottles.five_poes_sold",
           "number": 8,
           "name": "Five Big Poes sold",
           "iconId": "bottle",
-          "detect": null
+          "detect": null,
+          "stageOf": "bottles.poe_collector_bottle"
         }
       ]
     },
@@ -2453,21 +2476,24 @@
           "number": 4,
           "name": "Weird Egg hatched",
           "iconId": "weird_egg",
-          "detect": null
+          "detect": null,
+          "stageOf": "child_trade.weird_egg"
         },
         {
           "id": "child_trade.wake_up_cucco_turned_in",
           "number": 5,
           "name": "Wake-up Cucco turned in",
           "iconId": "wake_up_cucco",
-          "detect": null
+          "detect": null,
+          "stageOf": "child_trade.wake_up_cucco"
         },
         {
           "id": "child_trade.zeldas_letter_turned_in",
           "number": 6,
           "name": "Zelda's Letter turned in",
           "iconId": "zeldas_letter",
-          "detect": null
+          "detect": null,
+          "stageOf": "child_trade.zeldas_letter"
         }
       ]
     },
@@ -2560,77 +2586,88 @@
           "number": 12,
           "name": "Pocket Egg hatched",
           "iconId": "pocket_egg",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.pocket_egg"
         },
         {
           "id": "adult_trade.pocket_cucco_turned_in",
           "number": 13,
           "name": "Pocket Cucco turned in",
           "iconId": "pocket_cucco",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.pocket_cucco"
         },
         {
           "id": "adult_trade.cojiro_turned_in",
           "number": 14,
           "name": "Cojiro turned in",
           "iconId": "cojiro",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.cojiro"
         },
         {
           "id": "adult_trade.odd_mushroom_turned_in",
           "number": 15,
           "name": "Odd Mushroom turned in",
           "iconId": "odd_mushroom",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.odd_mushroom"
         },
         {
           "id": "adult_trade.odd_potion_turned_in",
           "number": 16,
           "name": "Odd Potion turned in",
           "iconId": "odd_potion",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.odd_potion"
         },
         {
           "id": "adult_trade.poachers_saw_turned_in",
           "number": 17,
           "name": "Poacher's Saw turned in",
           "iconId": "poachers_saw",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.poachers_saw"
         },
         {
           "id": "adult_trade.broken_gorons_sword_turned_in",
           "number": 18,
           "name": "Broken Goron's Sword turned in",
           "iconId": "broken_gorons_sword",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.broken_gorons_sword"
         },
         {
           "id": "adult_trade.prescription_turned_in",
           "number": 19,
           "name": "Prescription turned in",
           "iconId": "prescription",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.prescription"
         },
         {
           "id": "adult_trade.eyeball_frog_turned_in",
           "number": 20,
           "name": "Eyeball Frog turned in",
           "iconId": "eyeball_frog",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.eyeball_frog"
         },
         {
           "id": "adult_trade.worlds_finest_eye_drops_turned_in",
           "number": 21,
           "name": "World's Finest Eye Drops turned in",
           "iconId": "worlds_finest_eye_drops",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.worlds_finest_eye_drops"
         },
         {
           "id": "adult_trade.claim_check_turned_in",
           "number": 22,
           "name": "Claim Check turned in",
           "iconId": "claim_check",
-          "detect": null
+          "detect": null,
+          "stageOf": "adult_trade.claim_check"
         }
       ]
     },
@@ -3146,29 +3183,6 @@
           "name": "Gerudo Fortress small key 4",
           "chapter": "Gerudo Fortress",
           "iconId": "small_key",
-          "detect": null
-        }
-      ]
-    },
-    {
-      "id": "amiibo_masks",
-      "label": "amiibo Retro Masks",
-      "part": "C",
-      "countsToward100": false,
-      "kind": "list",
-      "items": [
-        {
-          "id": "amiibo_masks.young_link",
-          "number": 1,
-          "name": "Young Link amiibo mask",
-          "iconId": "mask",
-          "detect": null
-        },
-        {
-          "id": "amiibo_masks.young_zelda",
-          "number": 2,
-          "name": "Young Zelda amiibo mask",
-          "iconId": "mask",
           "detect": null
         }
       ]

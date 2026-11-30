@@ -318,6 +318,10 @@ button.card-head:focus-visible, .avail-head:focus-visible { outline: 2px solid v
 .tile.stack .pips { display: flex; gap: 2px; }
 .tile.stack .pips i { width: 6px; height: 3px; border-radius: var(--r-1); background: currentColor; opacity: .25; }
 .tile.stack .pips i.on { opacity: 1; }
+/* Quest tiles: pickup + turn-in in one tile. States: todo (not started), held (picked up), done (turned in). */
+.tile.quest .stage-badge { position: absolute; bottom: 3px; right: 3px; font-size: var(--fs-4); font-weight: 700; padding: 1px 4px; border-radius: var(--r-1); background: color-mix(in srgb, var(--c) 20%, transparent); }
+.tile.quest.held { background: color-mix(in srgb, var(--c) 10%, var(--color-surface, #161922)); border: 1px solid var(--c); }
+.tile.quest.held .stage-badge { background: color-mix(in srgb, var(--c) 35%, transparent); }
 /* some parts collected: lighter tint, coloured icon */
 .tile.partial { background: color-mix(in srgb, var(--c) 10%, var(--color-surface, #161922)); border: 1px solid var(--c); }
 .members { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }

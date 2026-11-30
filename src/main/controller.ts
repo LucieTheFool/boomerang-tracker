@@ -121,7 +121,19 @@ export class Controller {
         const s = statuses.get(it.id);
         if (s) it.logic = s;
       }
-      for (const it of c.items) if (c.part === 'A' && !it.done && it.logic?.ages.length) available.push(entry(c, it, it.logic));
+      for (const it of c.items) {
+        if (it.stageOf) continue; // skip turn-ins; they're merged into pickups in the UI
+        if (c.part === 'A' && !it.done && it.logic?.ages.length) {
+          // For quest chains: show the pickup if not done
+          available.push(entry(c, it, it.logic));
+        } else if (c.part === 'A' && it.done) {
+          // If pickup is done, check for a turn-in that's not done yet
+          const turnIn = c.items.find(t => t.stageOf === it.id);
+          if (turnIn && !turnIn.done && turnIn.logic?.ages.length) {
+            available.push(entry(c, turnIn, turnIn.logic));
+          }
+        }
+      }
     }
     // Counter spots (bean planting) as reminders, whatever their part.
     for (const { c, i } of reachableSpots(categories)) available.push(entry(c, i, i.logic!));

@@ -33,6 +33,106 @@ function formatFullValue(value: number, unit?: string, displayUnit?: string): st
 
 const COMPLETE_MEDALS = new Set(['my_play_data_treasure_hunter', 'my_play_data_quest_challenger', 'my_play_data_token_collector', 'my_play_data_traveler', 'my_play_data_explorer', 'my_play_data_hall_conqueror']);
 
+export function QuestDetailsPanel({ quest, onShow, onClose }: {
+  quest: Extract<TileModel, { kind: 'quest' }>;
+  onShow: (id: string) => void;
+  onClose: () => void;
+}) {
+  const { pickup, turnIn } = quest;
+  const done = pickup.done && turnIn.done ? 2 : pickup.done ? 1 : 0;
+  const stateText = done === 2 ? 'Turned in' : done === 1 ? 'Picked up' : 'Not started';
+  return (
+    <div className="flex flex-col h-full border-l border-line bg-panel">
+      {/* Header */}
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-line shrink-0">
+        <span
+          className="w-2 h-2 rounded-full shrink-0"
+          style={{ background: categoryColor(quest.categoryId) }}
+          aria-hidden="true"
+        />
+        <span className="flex-1 text-1 font-medium">
+          {pickup.name}: {stateText}
+        </span>
+        <button
+          className="flex items-center justify-center w-6 h-6 rounded transition-colors duration-150 hover:bg-panel-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+          onClick={onClose}
+          aria-label={`Close ${pickup.name}`}
+          title="Close"
+        >
+          <X size={16} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto scroll-thin p-4">
+        <h3 className="text-3 font-semibold mb-4">{pickup.name}</h3>
+        <div className="flex flex-col gap-3">
+          {/* Pickup step */}
+          <div className={cx('flex items-start gap-2 pb-3 border-b border-line', pickup.done && 'opacity-60')}>
+            <span className="text-2 mt-0.5" aria-hidden="true">{pickup.done ? '✓' : '·'}</span>
+            <div className="flex-1 min-w-0">
+              <button
+                className="text-1 text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent rounded"
+                onClick={() => onShow(pickup.id)}
+              >
+                {pickup.name}
+              </button>
+              <div className="text-1 text-muted mt-0.5">
+                Pickup{pickup.chapter && ` · ${pickup.chapter}`}
+                {pickup.manual && <span className="ml-1">(ticked by hand)</span>}
+              </div>
+              {!pickup.done && pickup.logic?.ages.length && (
+                <span className="inline-block px-1.5 py-0.5 mt-1 rounded text-0 uppercase tracking-wide font-medium bg-green-500/20 text-green-400">
+                  can get now
+                </span>
+              )}
+              {pickup.where && <div className="text-1 text-muted mt-1">{pickup.where}</div>}
+            </div>
+            {pickup.state !== 'yes' && (
+              <button
+                className="px-2 py-1 rounded text-1 text-accent border border-accent transition-colors duration-150 hover:bg-accent/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                onClick={() => void api.toggleManual(pickup.id)}
+              >
+                {pickup.manual ? 'Untick' : 'Tick'}
+              </button>
+            )}
+          </div>
+          {/* Turn-in step */}
+          <div className={cx('flex items-start gap-2', turnIn.done && 'opacity-60')}>
+            <span className="text-2 mt-0.5" aria-hidden="true">{turnIn.done ? '✓' : '·'}</span>
+            <div className="flex-1 min-w-0">
+              <button
+                className="text-1 text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent rounded"
+                onClick={() => onShow(turnIn.id)}
+              >
+                {turnIn.name}
+              </button>
+              <div className="text-1 text-muted mt-0.5">
+                Turn-in{turnIn.chapter && ` · ${turnIn.chapter}`}
+                {turnIn.manual && <span className="ml-1">(ticked by hand)</span>}
+              </div>
+              {!turnIn.done && pickup.done && turnIn.logic?.ages.length && (
+                <span className="inline-block px-1.5 py-0.5 mt-1 rounded text-0 uppercase tracking-wide font-medium bg-green-500/20 text-green-400">
+                  can get now
+                </span>
+              )}
+              {turnIn.where && <div className="text-1 text-muted mt-1">{turnIn.where}</div>}
+            </div>
+            {turnIn.state !== 'yes' && (
+              <button
+                className="px-2 py-1 rounded text-1 text-accent border border-accent transition-colors duration-150 hover:bg-accent/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                onClick={() => void api.toggleManual(turnIn.id)}
+              >
+                {turnIn.manual ? 'Untick' : 'Tick'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StackDetailsPanel({ stack, onShow, onClose }: {
   stack: Extract<TileModel, { kind: 'stack' }>;
   onShow: (id: string) => void;

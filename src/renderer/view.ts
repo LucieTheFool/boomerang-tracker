@@ -7,6 +7,7 @@ import { categorySymbol } from './symbols';
 export type TileModel =
   | { kind: 'single'; key: string; categoryId: string; item: TrackedItem }
   | { kind: 'stack'; key: string; categoryId: string; label: string; iconName: string; members: { categoryLabel: string; item: TrackedItem }[] }
+  | { kind: 'quest'; key: string; categoryId: string; pickup: TrackedItem; turnIn: TrackedItem }
   | { kind: 'medal'; key: string; categoryId: string; label: string; value: number | null; max: number; unit?: string; displayUnit?: string; tiers: Array<{ name: string; threshold: number }>; currentTier: string | null; confidence?: string };
 
 export interface Section { title?: string; style?: 'major' | 'numbered'; tiles: TileModel[] }
@@ -51,10 +52,21 @@ export function buildCards(cats: TrackedCategory[]): Card[] {
         // Medal tiles: count medals at Bronze or better
         total++;
         if (t.currentTier && t.currentTier !== 'none') done++;
+      } else if (t.kind === 'quest') {
+        // Quest tiles: both pickup and turn-in count toward 100% (unless countsToward100 === false)
+        if (t.pickup.countsToward100 !== false) {
+          total++;
+          if (t.pickup.done) done++;
+        }
+        if (t.turnIn.countsToward100 !== false) {
+          total++;
+          if (t.turnIn.done) done++;
+        }
       } else {
         const items = t.kind === 'single' ? [t.item] : t.kind === 'stack' ? t.members.map(m => m.item) : [];
-        total += items.length;
-        done += items.filter(i => i.done).length;
+        const counting = items.filter(i => i.countsToward100 !== false);
+        total += counting.length;
+        done += counting.filter(i => i.done).length;
       }
     }
     return { done, total };
@@ -68,6 +80,22 @@ export function buildCards(cats: TrackedCategory[]): Card[] {
   const all = (id: string, style?: Section['style'], title?: string): Section => {
     const c = get(id);
     return { title, style, tiles: c ? c.items.map(i => single(c, i)) : [] };
+  };
+  const withQuests = (id: string, style?: Section['style'], title?: string): Section => {
+    const c = get(id);
+    if (!c) return { title, style, tiles: [] };
+    const tiles: TileModel[] = [];
+    const turnInIds = new Set(c.items.filter(i => i.stageOf).map(i => i.id));
+    for (const item of c.items) {
+      if (turnInIds.has(item.id)) continue; // skip turn-ins; they're paired below
+      const turnIn = c.items.find(t => t.stageOf === item.id);
+      if (turnIn) {
+        tiles.push({ kind: 'quest', key: item.id, categoryId: c.id, pickup: item, turnIn });
+      } else {
+        tiles.push(single(c, item));
+      }
+    }
+    return { title, style, tiles };
   };
 
   // Hearts: containers and pieces as separate cards — they pack better and read cleaner.
@@ -84,7 +112,7 @@ export function buildCards(cats: TrackedCategory[]): Card[] {
   // Equipment (with its key item) plus separate cards for masks and stones & medallions.
   push('equipment', 'Equipment', 'equipment', 'A', [all('equipment'), all('key_items', undefined, 'Key item')],
     {}, ['equipment', 'key_items']);
-  push('masks', 'Masks', 'masks', 'A', [all('masks')], {}, ['masks']);
+  push('masks', 'Masks', 'masks', 'A', [withQuests('masks')], {}, ['masks']);
   push('stones_medallions', 'Stones & Medallions', 'stones_medallions', 'A', [all('stones_medallions')], {}, ['stones_medallions']);
 
   // Items, with capacity upgrades folded into their item, plus Wallet and Bottles stacks.
@@ -144,7 +172,9 @@ export function buildCards(cats: TrackedCategory[]): Card[] {
       const sections: Section[] = c.spots?.length ? [{ title: 'Locations', tiles: c.spots.map(i => single(c, i)) }] : [];
       cards.push({ id: c.id, label: c.label, colorCat: c.id, part: c.part, kind: 'counter', symbol: categorySymbol(c.id), sections, done: c.done, total: c.total, value: c.value, max: c.max, counterConfidence: c.counterConfidence, unit: c.unit, displayUnit: c.displayUnit, tiers: c.tiers, currentTier: c.currentTier, sources: [c.id] });
     } else {
-      push(c.id, c.label, c.id, c.part, [all(c.id)], { hint: c.hint }, [c.id]);
+      // Use withQuests for categories with quest chains (pickup + turn-in pairs).
+      const hasQuests = c.items.some(i => i.stageOf);
+      push(c.id, c.label, c.id, c.part, [hasQuests ? withQuests(c.id) : all(c.id)], { hint: c.hint }, [c.id]);
     }
   }
   // Keep Part A cards in the order above, then B, C, and D.
@@ -153,19 +183,26 @@ export function buildCards(cats: TrackedCategory[]): Card[] {
 }
 
 /** Every item in a card (for hide-collected and selection lookups). */
-export const tileItems = (t: TileModel) => (t.kind === 'single' ? [t.item] : t.kind === 'stack' ? t.members.map(m => m.item) : []);
+export const tileItems = (t: TileModel) => (
+  t.kind === 'single' ? [t.item]
+  : t.kind === 'stack' ? t.members.map(m => m.item)
+  : t.kind === 'quest' ? [t.pickup, t.turnIn]
+  : []
+);
 
-/** A tile counts as collected for "hide collected": every item done, or a medal at its top tier (Master). */
+/** A tile counts as collected for "hide collected": every item done, or a medal at its top tier (Master). Quest tiles are collected when the turn-in is done. */
 export const tileCollected = (t: TileModel): boolean =>
-  t.kind === 'medal' ? t.currentTier === 'master' : tileItems(t).every(x => x.done);
+  t.kind === 'medal' ? t.currentTier === 'master'
+  : t.kind === 'quest' ? t.turnIn.done
+  : tileItems(t).every(x => x.done);
 
 /** Check if a tile should be shown for Part D achievements based on confidence and showUnconfirmedAchievements setting. */
 export function tileMatchesConfidenceFilter(tile: TileModel, showUnconfirmed: boolean): boolean {
   if (tile.kind === 'medal') {
     return showUnconfirmed || tile.confidence === 'confirmed';
   }
-  if (tile.kind === 'single' || tile.kind === 'stack') {
-    const items = tile.kind === 'single' ? [tile.item] : tile.members.map(m => m.item);
+  if (tile.kind === 'single' || tile.kind === 'stack' || tile.kind === 'quest') {
+    const items = tileItems(tile);
     return showUnconfirmed || items.every(it => it.confidence === 'confirmed');
   }
   return true;
