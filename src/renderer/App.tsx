@@ -4,13 +4,15 @@ import type { AppState, TrackedCategory, TrackedItem, UiPrefs, ChangeRow, Overla
 import { api } from './api';
 import { recentLabel, recentTitle, slotLabel, slotTitle, timeAgo } from './slot-label';
 import { shortLabel } from './tile-label';
-import { symbolIcons, categoryColor } from './icons';
+import { symbolIcons, categoryColor, areaColor } from './icons';
 import { itemIcons } from './item-icons';
 import { Symbol, categorySymbol } from './symbols';
 import { applyPreset, overlayFollows, setFollow, toggleCategory } from './visibility';
-import { buildCards, fitCardWidth, tileItems, tileCollected, tileMatchesConfidenceFilter, visibleCounts, Card, TileModel } from './view';
+import { buildCards, fitCardWidth, tileItems, tileCollected, cardCounts, tileMatchesConfidenceFilter, visibleCounts, Card, TileModel } from './view';
 import { categoryVisible } from './visibility';
 import { CardFlow, type FlowItem } from './CardFlow';
+import { GridControls } from './GridControls';
+import { filterCanGetNowCards, groupByLocation, getCurrentArea } from './grid-view';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { Shell } from './Shell';
 import { WipCardView } from './WipSections';
@@ -87,6 +89,31 @@ export function App() {
   };
 
   const cards = useMemo(() => (state ? buildCards(state.categories) : []), [state]);
+
+  // Grid filtering and grouping (sanitize prefs with defaults)
+  const gridShowCanGetNow = prefs?.gridShowCanGetNow ?? false;
+  const gridGroupBy = (prefs?.gridGroupBy === 'location' ? 'location' : 'category') as 'category' | 'location';
+
+  // Apply grid transformations
+  const transformedCards = useMemo(() => {
+    if (!state || !prefs) return cards;
+
+    // Start with visible cards
+    let result = cards.filter(c => categoryVisible(prefs, c, 'main'));
+
+    // Filter by "can get now" if enabled
+    if (gridShowCanGetNow && state.available.length > 0) {
+      result = filterCanGetNowCards(result, state.available, cat => categoryVisible(prefs, { id: cat } as Card, 'main'));
+    }
+
+    // Group by location if enabled
+    if (gridGroupBy === 'location') {
+      const currentArea = getCurrentArea(state.available);
+      result = groupByLocation(result, prefs.availableOrder ?? 'nearest', currentArea);
+    }
+
+    return result;
+  }, [cards, state, prefs, gridShowCanGetNow, gridGroupBy]);
   type Selection = { stack: Extract<TileModel, { kind: 'stack' }> } | { medal: Extract<TileModel, { kind: 'medal' }> } | { quest: Extract<TileModel, { kind: 'quest' }> } | { cat: TrackedCategory; item: TrackedItem } | null;
   const selectedItem = useMemo((): Selection => {
     if (!state || !selected) return null;
@@ -127,7 +154,8 @@ export function App() {
     { part: 'C', title: 'Extras (not counted)' },
     { part: 'D', title: 'Achievements (not counted)' },
   ];
-  const visibleCards = cards.filter(visible);
+  // Use transformedCards instead of visibleCards for rendering
+  const displayCards = transformedCards;
   // Toggle one card in the main hidden set.
   const toggleCategory = (id: string) => {
     const hidden = new Set(prefs.mainHidden);
@@ -167,8 +195,17 @@ export function App() {
         sidebar={<Sidebar cards={cards} parts={parts} prefs={prefs} state={state}
           onToggleCategory={toggleCategory} onShowAll={showAllCategories} onPrefs={updatePrefs} onShowRecap={() => setShowRecap(true)}
           onAmiiboGrant={() => setShowAmiiboGrant(true)} />}
-        cards={renderCards(visibleCards)}
-        canget={prefs.showCanGetNow !== false ? (
+        gridControls={<GridControls
+          showCanGetNow={gridShowCanGetNow}
+          groupBy={gridGroupBy}
+          onShowCanGetNow={show => updatePrefs({ ...prefs, gridShowCanGetNow: show })}
+          onGroupBy={groupBy => updatePrefs({ ...prefs, gridGroupBy: groupBy })} />}
+        cards={
+          displayCards.length === 0 && gridShowCanGetNow
+            ? <div className="flex items-center justify-center h-full text-1 text-muted">Nothing to get with what you have right now.</div>
+            : renderCards(displayCards)
+        }
+        canget={prefs.showCanGetNow !== false && !(gridShowCanGetNow && (prefs.hideCanGetNowWhenGridFiltered ?? true)) ? (
           <CanGetNow state={state} open={availOpen} selected={selected} onSelect={setSelected}
             filters={{ ...NO_FILTERS, ...prefs.availableFilters }} onFilters={(f, saveAfterMs) => updatePrefs({ ...prefs, availableFilters: f }, saveAfterMs)}
             order={prefs.availableOrder ?? 'nearest'}
@@ -193,7 +230,7 @@ export function App() {
       </div>
       {prefs.guideSeen !== true && (
         <GuideTour
-          steps={guideSteps({ hasCards: visibleCards.length > 0, showCanGetNow: prefs.showCanGetNow !== false, updates: updatesStepFor(updates?.mode ?? 'off') })}
+          steps={guideSteps({ hasCards: displayCards.length > 0, showCanGetNow: prefs.showCanGetNow !== false, updates: updatesStepFor(updates?.mode ?? 'off') })}
           onDone={() => updatePrefs({ ...prefs, guideSeen: true })}
         />
       )}
@@ -205,14 +242,17 @@ export function App() {
 
 
 function CardView({ card, hideCollected, showUnconfirmedAchievements, selected, onSelect, width, tileNames }: { card: Card; hideCollected: boolean; showUnconfirmedAchievements: boolean; selected: string | null; onSelect: (id: string) => void; width?: number; tileNames: boolean }) {
-  const pct = card.total ? (card.done / card.total) * 100 : 0;
-  const complete = card.total > 0 && card.done === card.total;
+  const shownCounts = card.part === 'D' ? cardCounts(card, showUnconfirmedAchievements) : { done: card.done, total: card.total };
+  const pct = shownCounts.total ? (shownCounts.done / shownCounts.total) * 100 : 0;
+  const complete = shownCounts.total > 0 && shownCounts.done === shownCounts.total;
   const wide = !!card.wide;
+  const isLocationCard = card.id.startsWith('location:');
+  const color = isLocationCard ? areaColor(card.label) : categoryColor(card.colorCat);
   return (
-    <div className={`card ${wide ? 'wide' : ''} ${complete ? 'complete' : ''}`} data-guide="card" style={{ ['--cat' as string]: categoryColor(card.colorCat), ...(width ? { width: `${width}px` } : {}) }}>
+    <div className={`card ${wide ? 'wide' : ''} ${complete ? 'complete' : ''} ${isLocationCard ? 'loc' : ''}`} data-guide="card" style={{ ['--cat' as string]: color, ...(width ? { width: `${width}px` } : {}) }}>
       <div className="card-head">
         <span className="card-title">{card.symbol && <Symbol name={card.symbol} size={18} />}{card.label}</span>
-        <span className="card-count">{card.kind === 'counter' && card.value === null ? `?/${card.total}` : card.id === 'achievements' ? `${card.done}/${card.total} medals` : formatCount(card)}</span>
+        <span className="card-count">{card.kind === 'counter' && card.value === null ? `?/${card.total}` : card.id === 'achievements' ? `${shownCounts.done}/${shownCounts.total} medals` : formatCount({ ...card, ...shownCounts })}</span>
       </div>
       <div className="bar"><div className="fill" style={{ width: `${pct}%` }} /></div>
       {card.hint && <div className="hint">{card.hint}</div>}
@@ -299,7 +339,7 @@ function QuestTile({ quest, selected, onSelect, tileNames }: { quest: Extract<Ti
   return (
     <Tooltip delayDuration={300}>
       <TooltipTrigger asChild>
-        <button className={cls} style={{ ['--c' as string]: icon.color }} onClick={() => onSelect(quest.key)}
+        <button className={cls} style={{ ['--c' as string]: icon.color, ['--icon' as string]: url ? `url("${url}")` : undefined }} onClick={() => onSelect(quest.key)}
           aria-label={tileNames ? undefined : tip}
           title={`${tip}\n${pickup.done ? '✓' : '·'} ${pickup.name}\n${turnIn.done ? '✓' : '·'} ${turnIn.name}`}>
           <span className="glyph">
@@ -338,7 +378,7 @@ function MedalTile({ medal, selected, onSelect, tileNames, showUnconfirmed }: { 
   return (
     <Tooltip delayDuration={300}>
       <TooltipTrigger asChild>
-        <button className={cls} style={{ ['--c' as string]: icon.color }} onClick={() => onSelect(medal.key)} aria-label={tileNames ? undefined : tip} title={tip}>
+        <button className={cls} style={{ ['--c' as string]: icon.color, ['--icon' as string]: url ? `url("${url}")` : undefined }} onClick={() => onSelect(medal.key)} aria-label={tileNames ? undefined : tip} title={tip}>
           <span className="glyph">
             <img className="tile-icon" src={url} width={32} height={32} alt="" style={{ opacity: tier === 'none' || isUnmapped ? 0.4 : 1, filter: tier === 'none' || isUnmapped ? 'grayscale(1)' : 'none' }} />
           </span>
@@ -367,7 +407,7 @@ function Tile({ catId, item, selected, onSelect, numbered, tileNames }: { catId:
   return (
     <Tooltip delayDuration={300}>
       <TooltipTrigger asChild>
-        <button className={cls} style={{ ['--c' as string]: icon.color }} onClick={() => onSelect(item.id)}
+        <button className={cls} style={{ ['--c' as string]: icon.color, ['--icon' as string]: url ? `url("${url}")` : undefined }} onClick={() => onSelect(item.id)}
           onDoubleClick={() => item.state !== 'yes' && void api.toggleManual(item.id)}
           aria-label={tileNames ? undefined : tip}
           // The native title is kept for the dev screenshot hook (OOT_SCREENSHOT_CLICK

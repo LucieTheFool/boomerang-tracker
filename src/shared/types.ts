@@ -360,6 +360,12 @@ export interface UiPrefs {
   showUnconfirmedAchievements?: boolean;
   /** First-run guide finished (or skipped); shown until then */
   guideSeen?: boolean;
+  /** Filter main grid to show only "can get now" items (default false) */
+  gridShowCanGetNow?: boolean;
+  /** Group main grid by category or location (default 'category') */
+  gridGroupBy?: 'category' | 'location';
+  /** Hide the "Can get now" rail when the grid filter is on (default true) */
+  hideCanGetNowWhenGridFiltered?: boolean;
 }
 
 /**

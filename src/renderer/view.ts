@@ -209,6 +209,17 @@ export function tileMatchesConfidenceFilter(tile: TileModel, showUnconfirmed: bo
 }
 
 /** Compute visible done/total counts for a card after applying confidence filtering (Part D only). */
+/** The counts a card shows (sidebar and card header use the same numbers): medals reached
+ *  (Bronze or better) for the Achievements card, otherwise the entries left after the
+ *  unconfirmed-achievements filter. */
+export function cardCounts(card: Card, showUnconfirmed: boolean): { done: number; total: number } {
+  if (card.id === 'achievements') {
+    const medals = card.sections.flatMap(s => s.tiles).filter(t => t.kind === 'medal' && tileMatchesConfidenceFilter(t, showUnconfirmed));
+    return { done: medals.filter(t => t.kind === 'medal' && t.currentTier).length, total: medals.length };
+  }
+  return visibleCounts(card, showUnconfirmed);
+}
+
 export function visibleCounts(card: Card, showUnconfirmed: boolean): { done: number; total: number } {
   if (card.part !== 'D' || showUnconfirmed) {
     return { done: card.done, total: card.total };

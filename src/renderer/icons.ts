@@ -68,3 +68,12 @@ export const symbolIcons: IconProvider = {
 };
 
 export const categoryColor = (id: string) => CATEGORY_STYLE[id]?.color ?? '#888';
+
+// Area colors for Location mode cards (hand-editable: data/area-colors.json, bundled at build time)
+import areaColorsJson from '../../data/area-colors.json';
+const areaColorsData: { fallback: string; areas: Record<string, string> } = areaColorsJson;
+
+/** Colour for an area card in Location mode; unknown areas get the fallback. */
+export function areaColor(areaName: string): string {
+  return areaColorsData.areas[areaName] ?? areaColorsData.fallback;
+}

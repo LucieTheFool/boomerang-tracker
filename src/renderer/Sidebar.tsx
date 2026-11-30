@@ -7,7 +7,7 @@
 import type { AppState, UiPrefs } from '../shared/types';
 import { formatCount } from '../gamedata/detect';
 import type { Card } from './view';
-import { visibleCounts } from './view';
+import { cardCounts } from './view';
 import { categoryColor } from './icons';
 import { PartHeader } from './PartHeader';
 import { SidebarEntry } from './SidebarEntry';
@@ -74,7 +74,7 @@ export function Sidebar({ cards, parts, prefs, state, onToggleCategory, onShowAl
               <div key={part} className="side-part">
                 <PartHeader title={title} on={on} onToggle={part === 'A' ? undefined : () => togglePart(part)} />
                 {on && list.map(c => {
-                  const counts = c.part === 'D' ? visibleCounts(c, prefs.showUnconfirmedAchievements !== false) : c;
+                  const counts = c.part === 'D' ? { ...c, ...cardCounts(c, prefs.showUnconfirmedAchievements !== false) } : c;
                   return (
                     <SidebarEntry
                       key={c.id}

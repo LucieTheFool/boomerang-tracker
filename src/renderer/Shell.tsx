@@ -4,8 +4,9 @@
 // shows an empty column.
 import type { ReactNode } from 'react';
 
-export function Shell({ sidebar, cards, canget, side }: {
+export function Shell({ sidebar, gridControls, cards, canget, side }: {
   sidebar: ReactNode;
+  gridControls?: ReactNode;
   cards: ReactNode;
   canget?: ReactNode;
   side?: ReactNode;
@@ -13,7 +14,10 @@ export function Shell({ sidebar, cards, canget, side }: {
   return (
     <div className="shell">
       {sidebar}
-      <main className="grid-wrap scroll-thin" aria-label="Checklist">{cards}</main>
+      <main className="grid-wrap scroll-thin" aria-label="Checklist">
+        {gridControls}
+        {cards}
+      </main>
       {canget ? <aside className="canget" aria-label="Can get now" data-guide="canget">{canget}</aside> : null}
       {side ? <aside className="side scroll-thin" aria-label="Details">{side}</aside> : null}
     </div>

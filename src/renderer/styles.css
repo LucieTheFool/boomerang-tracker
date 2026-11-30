@@ -583,3 +583,13 @@ label.check input:disabled { opacity: .42; cursor: not-allowed; }
 .mapping-items td:first-child { width: 40px; text-align: right; }
 .mapping-items td:nth-child(3) { width: 60px; text-align: center; }
 .mapping-items td:nth-child(4) { width: 90px; }
+
+/* Location mode: every tile in an area card takes the area's colour, and item art is shown as a
+   single-colour silhouette so a card reads as one place instead of a mix of category colours. */
+.card.loc .tile { --c: var(--cat) !important; }
+.card.loc .tile .glyph img.tile-icon { filter: brightness(0) saturate(100%); opacity: 0; }
+.card.loc .tile .glyph { position: relative; }
+.card.loc .tile .glyph:has(img.tile-icon)::after {
+  content: ''; position: absolute; inset: 0; background: var(--c);
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}

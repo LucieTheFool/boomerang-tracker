@@ -117,6 +117,8 @@ npm test
   nearest first (how many areas away, counting the exits you can use and the warp songs you know)
   or by area. Each entry knows what it still needs (an item, a song, being adult, night time, an
   area you can't reach yet). A search box and filters keep the list short.
+- **Grid views:** filter the tile grid to what you can get now, and group it by category or by
+  location (each place in its own colour).
 - **This week:** a recap of what you collected over the last 7 days, by category and by day, with
   a "Copy as text" button. Built only from the local change log.
 - **Change log:** every tracked change, with time, save slot and area, kept as monthly files on

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.2 (2026-11-30)
+
+### New
+
+- **Can get now in the grid:** a top-bar toggle filters the main tile grid to what you can get
+  right now (the text column hides while it's on), so you can plan from the tiles or the list.
+- **Group by location:** a second toggle groups the tiles by place instead of by category. Each
+  place has its own colour (green for Kokiri Forest, orange for Death Mountain, blue for Zora's
+  Domain, ...), and every tile in it takes that colour, so a card reads as one place. Works with
+  the Can get now filter and the List order setting.
+
+### Fixed
+
+- The sidebar showed 0/0 for Achievements; it now shows medals reached, like the card.
+- The sidebar and the card could show different Hall of the Fallen Foes totals; both now follow
+  the *Show unconfirmed achievements* setting.
+
 ## 0.8.1 (2026-11-30)
 
 ### Changed
