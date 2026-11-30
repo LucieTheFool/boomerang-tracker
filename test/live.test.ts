@@ -342,7 +342,7 @@ describe('Rekarina live memory', () => {
     const live = new LiveSource({
       hints: [], onHint: h => hints.push(h), onChange() {}, onStatus() {}, now: () => clock.t,
       findGame: async () => ({ ...rek, pid: 77 }),
-      open: () => ({ read: m.read, regions: () => regions, imagePath: () => 'D:\\Games\\Rekarina\\game\\Rekarina.exe', alive: () => true, close() {} }),
+      open: () => ({ pid: 77, read: m.read, regions: () => regions, imagePath: () => 'D:\\Games\\Rekarina\\game\\Rekarina.exe', alive: () => true, close() {} }),
     });
     live.setReference(reference());
     for (let i = 0; i < 20 && live.info.status !== 'live'; i++) { await live.tick(); clock.t += 500; }

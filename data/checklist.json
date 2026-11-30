@@ -3174,12 +3174,1266 @@
       ]
     },
     {
-      "id": "my_play_data_playtime",
-      "label": "Playtime (My Play Data)",
-      "part": "C",
+      "id": "threads_of_time",
+      "label": "Threads of Time",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "list",
+      "items": []
+    },
+    {
+      "id": "hall_of_fallen_foes",
+      "label": "Hall of the Fallen Foes",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "list",
+      "items": [
+        {
+          "id": "hall_of_fallen_foes.skull_kid",
+          "number": 1,
+          "name": "Skull Kid",
+          "chapter": "Forest",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.deku_scrub",
+          "number": 2,
+          "name": "Deku Scrub",
+          "chapter": "Forest",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.gohma_larva",
+          "number": 3,
+          "name": "Gohma Larva",
+          "chapter": "Forest",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.mad_scrub",
+          "number": 4,
+          "name": "Mad Scrub",
+          "chapter": "Forest",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.deku_baba",
+          "number": 5,
+          "name": "Deku Baba",
+          "chapter": "Forest",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.floormaster",
+          "number": 6,
+          "name": "Floormaster",
+          "chapter": "Forest",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.jo_second_born",
+          "number": 7,
+          "name": "Jo, Second Born",
+          "chapter": "Forest",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.beth_third_born",
+          "number": 8,
+          "name": "Beth, Third Born",
+          "chapter": "Forest",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.amy_fourth_born",
+          "number": 9,
+          "name": "Amy, Fourth Born",
+          "chapter": "Forest",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.wallmaster",
+          "number": 10,
+          "name": "Wallmaster",
+          "chapter": "Forest",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.wolfos",
+          "number": 11,
+          "name": "Wolfos",
+          "chapter": "Forest",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.meg_firstborn",
+          "number": 12,
+          "name": "Meg, Firstborn",
+          "chapter": "Forest",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.stalfos_warrior",
+          "number": 13,
+          "name": "Stalfos (Warrior)",
+          "chapter": "Forest",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.gohma",
+          "number": 14,
+          "name": "Gohma",
+          "chapter": "Forest",
+          "iconId": "boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.phantom_ganon",
+          "number": 15,
+          "name": "Phantom Ganon",
+          "chapter": "Forest",
+          "iconId": "boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.octorok",
+          "number": 16,
+          "name": "Octorok",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.tektite_red",
+          "number": 17,
+          "name": "Tektite (Red)",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.dodongo_baby",
+          "number": 18,
+          "name": "Baby Dodongo",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.dodongo",
+          "number": 19,
+          "name": "Dodongo",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.beamos",
+          "number": 20,
+          "name": "Beamos",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.armos",
+          "number": 20,
+          "name": "Armos",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.fire_keese",
+          "number": 21,
+          "name": "Fire Keese",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.lizalfos",
+          "number": 22,
+          "name": "Lizalfos",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.flare_dancer",
+          "number": 23,
+          "name": "Flare Dancer",
+          "chapter": "Mountain",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.torch_slug",
+          "number": 24,
+          "name": "Torch Slug",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.red_bubble",
+          "number": 25,
+          "name": "Red Bubble",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.false_door_fire",
+          "number": 26,
+          "name": "False Door (Fire Temple)",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.flying_tile",
+          "number": 27,
+          "name": "Flying Tile",
+          "chapter": "Mountain",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.king_dodongo",
+          "number": 28,
+          "name": "King Dodongo",
+          "chapter": "Mountain",
+          "iconId": "boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.volvagia",
+          "number": 29,
+          "name": "Volvagia",
+          "chapter": "Mountain",
+          "iconId": "boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.tektite_blue",
+          "number": 30,
+          "name": "Tektite (Blue)",
+          "chapter": "Water",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.tailpasaran",
+          "number": 31,
+          "name": "Tailpasaran",
+          "chapter": "Water",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.biri",
+          "number": 32,
+          "name": "Biri",
+          "chapter": "Water",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.bari",
+          "number": 33,
+          "name": "Bari",
+          "chapter": "Water",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.bigocto",
+          "number": 34,
+          "name": "Bigocto",
+          "chapter": "Water",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.stinger",
+          "number": 35,
+          "name": "Stinger",
+          "chapter": "Water",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.shellblade",
+          "number": 36,
+          "name": "Shellblade",
+          "chapter": "Water",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.spike",
+          "number": 37,
+          "name": "Spike",
+          "chapter": "Water",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.white_wolfos",
+          "number": 38,
+          "name": "White Wolfos",
+          "chapter": "Water",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.freezard",
+          "number": 39,
+          "name": "Freezard",
+          "chapter": "Water",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.ice_keese",
+          "number": 40,
+          "name": "Ice Keese",
+          "chapter": "Water",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.dark_link",
+          "number": 41,
+          "name": "Dark Link",
+          "chapter": "Water",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.barinade",
+          "number": 42,
+          "name": "Barinade",
+          "chapter": "Water",
+          "iconId": "boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.morpha",
+          "number": 43,
+          "name": "Morpha",
+          "chapter": "Water",
+          "iconId": "boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.flying_pot",
+          "number": 44,
+          "name": "Flying Pot",
+          "chapter": "Desert",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.guay",
+          "number": 45,
+          "name": "Guay",
+          "chapter": "Desert",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.green_bubble",
+          "number": 46,
+          "name": "Green Bubble",
+          "chapter": "Desert",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.leever",
+          "number": 47,
+          "name": "Leever",
+          "chapter": "Desert",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.leever_big",
+          "number": 48,
+          "name": "Leever (Big)",
+          "chapter": "Desert",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.white_bubble",
+          "number": 49,
+          "name": "White Bubble",
+          "chapter": "Desert",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.like_like",
+          "number": 50,
+          "name": "Like Like",
+          "chapter": "Desert",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.anubis",
+          "number": 51,
+          "name": "Anubis",
+          "chapter": "Desert",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.false_door_spirit",
+          "number": 52,
+          "name": "False Door (Spirit Temple)",
+          "chapter": "Desert",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.gerudo_thief",
+          "number": 53,
+          "name": "Gerudo Thief",
+          "chapter": "Desert",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.iron_knuckle",
+          "number": 54,
+          "name": "Iron Knuckle",
+          "chapter": "Desert",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.iron_knuckle_nabooru",
+          "number": 55,
+          "name": "Iron Knuckle (Nabooru)",
+          "chapter": "Desert",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.twinrova",
+          "number": 56,
+          "name": "Twinrova",
+          "chapter": "Desert",
+          "iconId": "boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.redead",
+          "number": 57,
+          "name": "ReDead",
+          "chapter": "Darkness",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.keese",
+          "number": 58,
+          "name": "Keese",
+          "chapter": "Darkness",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.green_bubble_large",
+          "number": 59,
+          "name": "Green Bubble (Large)",
+          "chapter": "Darkness",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.blue_bubble",
+          "number": 60,
+          "name": "Blue Bubble",
+          "chapter": "Darkness",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.gibdo",
+          "number": 61,
+          "name": "Gibdo",
+          "chapter": "Darkness",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.sharp_the_elder",
+          "number": 62,
+          "name": "Sharp the Elder",
+          "chapter": "Darkness",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.poe_graveyard",
+          "number": 63,
+          "name": "Poe (Graveyard)",
+          "chapter": "Darkness",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.big_poe",
+          "number": 64,
+          "name": "Big Poe",
+          "chapter": "Darkness",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.poe_field",
+          "number": 65,
+          "name": "Poe (Field)",
+          "chapter": "Darkness",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.flat_the_younger",
+          "number": 66,
+          "name": "Flat the Younger",
+          "chapter": "Darkness",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.stalfos_knight",
+          "number": 67,
+          "name": "Stalfos (Knight)",
+          "chapter": "Darkness",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.dead_hand",
+          "number": 68,
+          "name": "Dead Hand",
+          "chapter": "Darkness",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.bongo_bongo",
+          "number": 69,
+          "name": "Bongo Bongo",
+          "chapter": "Darkness",
+          "iconId": "boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.peahat_larva",
+          "number": 70,
+          "name": "Peahat Larva",
+          "chapter": "Field and Castle",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.peahat",
+          "number": 71,
+          "name": "Peahat",
+          "chapter": "Field and Castle",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.moblin",
+          "number": 72,
+          "name": "Moblin",
+          "chapter": "Field and Castle",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.great_moblin",
+          "number": 73,
+          "name": "Great Moblin",
+          "chapter": "Field and Castle",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.business_scrub",
+          "number": 74,
+          "name": "Business Scrub",
+          "chapter": "Field and Castle",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.skullwalltula",
+          "number": 75,
+          "name": "Skullwalltula",
+          "chapter": "Field and Castle",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.skulltula",
+          "number": 76,
+          "name": "Skulltula",
+          "chapter": "Field and Castle",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.gold_skulltula",
+          "number": 77,
+          "name": "Gold Skulltula",
+          "chapter": "Field and Castle",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.stalchild",
+          "number": 78,
+          "name": "Stalchild",
+          "chapter": "Field and Castle",
+          "iconId": "enemy",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.iron_knuckle_castle",
+          "number": 79,
+          "name": "Iron Knuckle (Castle)",
+          "chapter": "Field and Castle",
+          "iconId": "mini_boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.ganondorf",
+          "number": 80,
+          "name": "Ganondorf",
+          "chapter": "Field and Castle",
+          "iconId": "boss",
+          "detect": null
+        },
+        {
+          "id": "hall_of_fallen_foes.ganon",
+          "number": 81,
+          "name": "Ganon",
+          "chapter": "Field and Castle",
+          "iconId": "boss",
+          "detect": null
+        }
+      ]
+    },
+    {
+      "id": "my_play_data_citizen_of_hyrule",
+      "label": "Citizen of Hyrule",
+      "part": "D",
       "countsToward100": false,
       "kind": "counter",
       "max": 216000,
+      "unit": "seconds",
+      "displayUnit": "hours",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 36000
+        },
+        {
+          "name": "silver",
+          "threshold": 72000
+        },
+        {
+          "name": "gold",
+          "threshold": 144000
+        },
+        {
+          "name": "master",
+          "threshold": 216000
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_monsters_bane",
+      "label": "Monster's Bane",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 1000,
+      "unit": "enemies",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 100
+        },
+        {
+          "name": "silver",
+          "threshold": 300
+        },
+        {
+          "name": "gold",
+          "threshold": 500
+        },
+        {
+          "name": "master",
+          "threshold": 1000
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_wealthy_one",
+      "label": "Wealthy One",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 3000,
+      "unit": "rupees",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 500
+        },
+        {
+          "name": "silver",
+          "threshold": 1000
+        },
+        {
+          "name": "gold",
+          "threshold": 1500
+        },
+        {
+          "name": "master",
+          "threshold": 3000
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_distance_trekker",
+      "label": "Distance Trekker",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 150000,
+      "unit": "meters",
+      "displayUnit": "km",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 30000
+        },
+        {
+          "name": "silver",
+          "threshold": 50000
+        },
+        {
+          "name": "gold",
+          "threshold": 100000
+        },
+        {
+          "name": "master",
+          "threshold": 150000
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_lover_of_luxury",
+      "label": "Lover of Luxury",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 700,
+      "unit": "items",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 200
+        },
+        {
+          "name": "silver",
+          "threshold": 300
+        },
+        {
+          "name": "gold",
+          "threshold": 500
+        },
+        {
+          "name": "master",
+          "threshold": 700
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_economizer",
+      "label": "Economizer",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 1000,
+      "unit": "uses",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 100
+        },
+        {
+          "name": "silver",
+          "threshold": 200
+        },
+        {
+          "name": "gold",
+          "threshold": 500
+        },
+        {
+          "name": "master",
+          "threshold": 1000
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_magic_user",
+      "label": "Magic User",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 100,
+      "unit": "magic",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 20
+        },
+        {
+          "name": "silver",
+          "threshold": 40
+        },
+        {
+          "name": "gold",
+          "threshold": 60
+        },
+        {
+          "name": "master",
+          "threshold": 100
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_treasure_hunter",
+      "label": "Treasure Hunter",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 999,
+      "unit": "chests",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 50
+        },
+        {
+          "name": "silver",
+          "threshold": 100
+        },
+        {
+          "name": "gold",
+          "threshold": 150
+        },
+        {
+          "name": "master",
+          "threshold": 999
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_quest_challenger",
+      "label": "Quest Challenger",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 999,
+      "unit": "events",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 5
+        },
+        {
+          "name": "silver",
+          "threshold": 10
+        },
+        {
+          "name": "gold",
+          "threshold": 15
+        },
+        {
+          "name": "master",
+          "threshold": 999
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_token_collector",
+      "label": "Token Collector",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 100,
+      "unit": "tokens",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 20
+        },
+        {
+          "name": "silver",
+          "threshold": 40
+        },
+        {
+          "name": "gold",
+          "threshold": 50
+        },
+        {
+          "name": "master",
+          "threshold": 100
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_traveler",
+      "label": "Traveler",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 999,
+      "unit": "locations",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 10
+        },
+        {
+          "name": "silver",
+          "threshold": 20
+        },
+        {
+          "name": "gold",
+          "threshold": 30
+        },
+        {
+          "name": "master",
+          "threshold": 999
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_social_butterfly",
+      "label": "Social Butterfly",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 150,
+      "unit": "npcs",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 20
+        },
+        {
+          "name": "silver",
+          "threshold": 50
+        },
+        {
+          "name": "gold",
+          "threshold": 100
+        },
+        {
+          "name": "master",
+          "threshold": 150
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_hero_of_historic_battles",
+      "label": "Hero of Historic Battles",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 100,
+      "unit": "battles",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 10
+        },
+        {
+          "name": "silver",
+          "threshold": 30
+        },
+        {
+          "name": "gold",
+          "threshold": 50
+        },
+        {
+          "name": "master",
+          "threshold": 100
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_game_player",
+      "label": "Game Player",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 50,
+      "unit": "games",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 5
+        },
+        {
+          "name": "silver",
+          "threshold": 10
+        },
+        {
+          "name": "gold",
+          "threshold": 20
+        },
+        {
+          "name": "master",
+          "threshold": 50
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_angler",
+      "label": "Angler",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 50,
+      "unit": "fish",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 5
+        },
+        {
+          "name": "silver",
+          "threshold": 10
+        },
+        {
+          "name": "gold",
+          "threshold": 20
+        },
+        {
+          "name": "master",
+          "threshold": 50
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_grass_slasher",
+      "label": "Grass Slasher",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 1000,
+      "unit": "grass",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 100
+        },
+        {
+          "name": "silver",
+          "threshold": 300
+        },
+        {
+          "name": "gold",
+          "threshold": 500
+        },
+        {
+          "name": "master",
+          "threshold": 1000
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_crusher",
+      "label": "Crusher",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 300,
+      "unit": "pots",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 50
+        },
+        {
+          "name": "silver",
+          "threshold": 100
+        },
+        {
+          "name": "gold",
+          "threshold": 200
+        },
+        {
+          "name": "master",
+          "threshold": 300
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_musician",
+      "label": "Musician",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 100,
+      "unit": "songs",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 10
+        },
+        {
+          "name": "silver",
+          "threshold": 20
+        },
+        {
+          "name": "gold",
+          "threshold": 50
+        },
+        {
+          "name": "master",
+          "threshold": 100
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_explorer",
+      "label": "Explorer",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 100,
+      "unit": "percent",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 25
+        },
+        {
+          "name": "silver",
+          "threshold": 50
+        },
+        {
+          "name": "gold",
+          "threshold": 75
+        },
+        {
+          "name": "master",
+          "threshold": 100
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_amiibo_enthusiast",
+      "label": "amiibo Enthusiast",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 50,
+      "unit": "scans",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 5
+        },
+        {
+          "name": "silver",
+          "threshold": 10
+        },
+        {
+          "name": "gold",
+          "threshold": 20
+        },
+        {
+          "name": "master",
+          "threshold": 50
+        }
+      ],
+      "items": []
+    },
+    {
+      "id": "my_play_data_hall_conqueror",
+      "label": "Hall Conqueror",
+      "part": "D",
+      "countsToward100": false,
+      "kind": "counter",
+      "max": 999,
+      "unit": "medals",
+      "tiers": [
+        {
+          "name": "bronze",
+          "threshold": 20
+        },
+        {
+          "name": "silver",
+          "threshold": 40
+        },
+        {
+          "name": "gold",
+          "threshold": 60
+        },
+        {
+          "name": "master",
+          "threshold": 999
+        }
+      ],
       "items": []
     }
   ]

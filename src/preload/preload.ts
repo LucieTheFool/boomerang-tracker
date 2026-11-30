@@ -52,6 +52,9 @@ const api = {
   downloadUpdate: (): Promise<UpdateState> => ipcRenderer.invoke('updates:download'),
   installUpdate: (): Promise<UpdateState> => ipcRenderer.invoke('updates:install'),
   skipUpdate: (version: string): Promise<UpdateState> => ipcRenderer.invoke('updates:skip', version),
+  setAmiiboGrant: (on: boolean) => ipcRenderer.invoke('amiibo:set', on),
+  checkAmiiboGrantAvailable: (): Promise<{ available: boolean; reason?: string }> => ipcRenderer.invoke('amiibo:check-available'),
+  grantAmiiboMask: (maskNumber: number): Promise<{ ok: boolean; reason?: string }> => ipcRenderer.invoke('amiibo:grant', maskNumber),
 };
 export type TrackerApi = typeof api;
 contextBridge.exposeInMainWorld('tracker', api);

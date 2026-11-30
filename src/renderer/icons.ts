@@ -39,6 +39,7 @@ const CATEGORY_STYLE: Record<string, { color: string; glyph?: string }> = {
   dungeon_items: { color: '#8f9bb3' },
   room_keys: { color: '#8f9bb3', glyph: 'SK' },
   amiibo_masks: { color: '#888', glyph: '◐' },
+  achievements: { color: '#ffa726', glyph: '★' },
 };
 
 /** Two-letter label from a name: "Megaton Hammer" -> "MH", "Hookshot" -> "Ho". */

@@ -7,9 +7,12 @@ import path from 'node:path';
 import { parseGameData, GameDataFile } from '../src/gamedata/parser.js';
 import { evaluateCounter, readValue, State } from '../src/gamedata/detect.js';
 import { evaluateItem, type SaveMapping, type Checklist } from '../src/core/mapping-report.js';
+import { loadNames } from '../src/gamedata/names.js';
 
 const mapping = JSON.parse(fs.readFileSync('data/save-mapping.json', 'utf8')) as SaveMapping;
 const checklist = JSON.parse(fs.readFileSync('data/checklist.json', 'utf8')) as Checklist;
+const namesPath = path.join('local', 'names.json');
+const names = fs.existsSync(namesPath) ? loadNames(namesPath) : undefined;
 
 const args = process.argv.slice(2);
 const all = args.includes('--all');
@@ -27,7 +30,8 @@ console.log(`slots: ${slots.map(s => s.slice(-2)).join(' ')}\n`);
 for (const c of checklist.categories) {
   if (c.kind === 'counter') {
     const ctr = mapping.counters[c.id];
-    const vals = ctr ? saves.map(g => evaluateCounter(ctr, g) ?? '?') : [];
+    const lookup = names ? { keyNames: names.keys } : {};
+    const vals = ctr ? saves.map(g => evaluateCounter(ctr, g, lookup) ?? '?') : [];
     rows.push(`| ${c.label} | ${c.part} | counter 0–${c.max} | ${ctr ? 'mapped' : '—'} | ${ctr?.confidence ?? ''} |`);
     console.log(`## ${c.label} [counter]  ${ctr ? `${ctr.confidence}; values ${vals.join(' ')}` : 'UNMAPPED'}\n`);
     continue;

@@ -166,6 +166,15 @@ label.check { display: inline-flex; gap: 6px; align-items: center; cursor: point
 .card.complete .card-count { color: var(--cat); }
 .counter-note { font-size: var(--fs-5); color: var(--muted); }
 
+/* Medal tiers (achievements): bronze/silver/gold/master thresholds */
+.medal-tiers { display: flex; gap: 8px; margin-top: 8px; }
+.medal-tier { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: var(--r-4); background: var(--panel); border: 1px solid var(--line); font-size: var(--fs-5); }
+.medal-tier.achieved { border-color: var(--ok); background: var(--age-ok-bg); }
+.medal-tier.current { border-width: 2px; }
+.medal-tier .tier-name { font-weight: 600; text-transform: capitalize; color: var(--text); }
+.medal-tier .tier-threshold { color: var(--muted); font-variant-numeric: tabular-nums; }
+.medal-tier.achieved .tier-name { color: var(--ok); }
+
 /* Tiles: one grid per card, cells auto-fill the card width (min 4rem).
    The surface is always dark (direction update 2026-11-25); the category
    colour lives in the border, the icon and a 10–15% tint when collected. */
@@ -183,6 +192,8 @@ label.check { display: inline-flex; gap: 6px; align-items: center; cursor: point
 /* not collected: dark surface, dim outline in the category colour */
 .tile.todo { border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 .tile.todo .glyph { filter: grayscale(1); opacity: .4; }
+/* medal tiles: always show border like other tiles, icon opacity/grayscale handled inline */
+.tile.medal { border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
 /* ticked by hand: colour, dashed border */
 .tile.manual { border: 2px dashed color-mix(in srgb, var(--text) 55%, transparent); }
 .tile.selected { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
@@ -190,6 +201,7 @@ label.check { display: inline-flex; gap: 6px; align-items: center; cursor: point
 /* corner badge (top-right; the label sits at the bottom, so it never covers it) */
 .badge { position: absolute; top: 3px; right: 3px; font-size: var(--fs-4); font-weight: 700; line-height: 1.2; padding: 0 3px; border-radius: var(--r-1); }
 .badge.m { background: #000a; color: #fff; }
+.badge.unconfirmed-badge { left: 3px; right: auto; background: rgba(255, 165, 0, 0.8); color: #000; }
 .tile.glow { animation: glow 1.2s ease-in-out 4; z-index: 2; }
 @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 14px 5px var(--c); transform: scale(1.08); } }
 

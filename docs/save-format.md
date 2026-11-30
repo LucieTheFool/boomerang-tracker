@@ -104,7 +104,7 @@ those folders automatically; with one, choose the save folder by hand in Setting
   containers (reference/crossref/hyrule-crossref.md) — consistent with the placement-id model in
   docs/save-mapping.md; only the pooled tiles stay diff-mapped.
 - Many save fields are **hash-only**: their key's name is absent from the key table
-  (local/names.json). Links-Toolbox cross-reference (2026-11-21,
+  (local/the key name list). Links-Toolbox cross-reference (2026-11-21,
   reference/crossref/links-toolbox-crossref.md): the bag-holds counters, the wallet current item, the
   rupee cap, the is-child flag, the in-use bottle, the caption map and the per-dungeon
   small-key counts are all absent — so "absent from the live catalog" can also mean
@@ -123,5 +123,5 @@ those folders automatically; with one, choose the save folder by hand in Setting
 dictionaries from `Pack/ZsDic.pack.zs`), harvests identifier strings from logic, event
 and parameter files and the ExeFS, and keeps the ones whose Murmur3 hash is a save key.
 Compound names (`IsGet.<actor>`, `PouchData.<actor>.StockNum`, `<Dungeon>.SmallKeyNum`)
-are built from parts already found. The result goes to `local/names.json` (gitignored).
+are built from parts already found. The result goes to `local/the key name list` (gitignored).
 All 1,817 names that also appear in the OOT-SW2SE schema agree with it.

@@ -8,7 +8,7 @@ import { symbolIcons, categoryColor } from './icons';
 import { itemIcons } from './item-icons';
 import { Symbol, categorySymbol } from './symbols';
 import { applyPreset, overlayFollows, setFollow, toggleCategory } from './visibility';
-import { buildCards, fitCardWidth, tileItems, Card, TileModel } from './view';
+import { buildCards, fitCardWidth, tileItems, tileCollected, tileMatchesConfidenceFilter, visibleCounts, Card, TileModel } from './view';
 import { categoryVisible } from './visibility';
 import { CardFlow, type FlowItem } from './CardFlow';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
@@ -20,11 +20,12 @@ import { useUpdates, UpdatesSection, UpdateBanner } from './updates';
 import { wipCards } from './wip';
 import { NO_FILTERS, entryLabel, filterCanGetNow, filterChoices, hasActiveFilters } from './filter';
 import { CanGetNow } from './CanGetNow';
-import { DetailsPanel, StackDetailsPanel } from './DetailsPanel';
+import { DetailsPanel, StackDetailsPanel, MedalDetailsPanel } from './DetailsPanel';
 import { SettingsPanel as NewSettingsPanel } from './SettingsPanel';
 import { sortRows, distanceLabel, hasKnownDistances } from './order';
 import { Recap } from './Recap';
 import { Sidebar } from './Sidebar';
+import { AmiiboGrantDialog } from './AmiiboGrantDialog';
 
 const icons = symbolIcons;
 
@@ -37,11 +38,26 @@ function formatCounterValue(value: number, unit?: string, displayUnit?: string):
   return value.toString();
 }
 
+/** Format value in short form for medal badges (e.g., 1.2k, 23 h, 259 km). */
+function formatShortValue(value: number, unit?: string, displayUnit?: string): string {
+  if (unit === 'seconds' && displayUnit === 'hours') {
+    const hours = value / 3600;
+    return hours >= 100 ? `${Math.floor(hours)} h` : `${hours.toFixed(hours >= 10 ? 0 : 1)} h`;
+  }
+  if (unit === 'meters' && displayUnit === 'kilometers') {
+    const km = value / 1000;
+    return km >= 100 ? `${Math.floor(km)} km` : `${km.toFixed(km >= 10 ? 0 : 1)} km`;
+  }
+  if (value >= 1000) return `${(value / 1000).toFixed(1)}k`;
+  return value.toString();
+}
+
 export function App() {
   const [state, setState] = useState<AppState | null>(null);
   const [prefs, setPrefs] = useState<UiPrefs | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [showRecap, setShowRecap] = useState(false);
+  const [showAmiiboGrant, setShowAmiiboGrant] = useState(false);
   const [, tick] = useState(0);
   /** Update state from the main process: the banner + the guide's opt-in step. */
   const updates = useUpdates();
@@ -71,10 +87,13 @@ export function App() {
   };
 
   const cards = useMemo(() => (state ? buildCards(state.categories) : []), [state]);
-  type Selection = { stack: Extract<TileModel, { kind: 'stack' }> } | { cat: TrackedCategory; item: TrackedItem } | null;
+  type Selection = { stack: Extract<TileModel, { kind: 'stack' }> } | { medal: Extract<TileModel, { kind: 'medal' }> } | { cat: TrackedCategory; item: TrackedItem } | null;
   const selectedItem = useMemo((): Selection => {
     if (!state || !selected) return null;
-    for (const card of cards) for (const s of card.sections) for (const t of s.tiles) if (t.kind === 'stack' && t.key === selected) return { stack: t };
+    for (const card of cards) for (const s of card.sections) for (const t of s.tiles) {
+      if (t.kind === 'stack' && t.key === selected) return { stack: t };
+      if (t.kind === 'medal' && t.key === selected) return { medal: t };
+    }
     for (const c of state.categories) for (const i of [...c.items, ...(c.spots ?? [])]) if (i.id === selected) return { cat: c, item: i };
     return null;
   }, [state, cards, selected]);
@@ -101,10 +120,11 @@ export function App() {
   // The middle column shows the cards outside the main hidden set: a card is hidden when it
   // is in mainHidden (parts are presets, not a gate) or removed from the left bar.
   const visible = (c: Card) => categoryVisible(prefs, c, 'main');
-  const parts: { part: 'A' | 'B' | 'C'; title: string }[] = [
+  const parts: { part: 'A' | 'B' | 'C' | 'D'; title: string }[] = [
     { part: 'A', title: '100% checklist' },
     { part: 'B', title: 'Quest progress' },
     { part: 'C', title: 'Extras (not counted)' },
+    { part: 'D', title: 'Achievements (not counted)' },
   ];
   const visibleCards = cards.filter(visible);
   // Toggle one card in the main hidden set.
@@ -124,7 +144,7 @@ export function App() {
   // The right rail appears only when it has something to show.
   const showSide = state.identify.length > 0 || selectedItem !== null || (adv && state.devPanel);
   const cardNode = (c: Card) => (
-    <CardView key={c.id} card={c} hideCollected={prefs.hideCollected} selected={selected} onSelect={setSelected}
+    <CardView key={c.id} card={c} hideCollected={prefs.hideCollected} showUnconfirmedAchievements={prefs.showUnconfirmedAchievements !== false} selected={selected} onSelect={setSelected}
       width={layout === 'fit' ? fitCardWidth(c) : undefined} tileNames={prefs.tileNames !== false} />
   );
   // Settings → Advanced → Developer options: the WIP 100% sections follow the checklist cards.
@@ -144,7 +164,8 @@ export function App() {
       {state.message && <div className="banner">{state.message}</div>}
       <Shell
         sidebar={<Sidebar cards={cards} parts={parts} prefs={prefs} state={state}
-          onToggleCategory={toggleCategory} onShowAll={showAllCategories} onPrefs={updatePrefs} onShowRecap={() => setShowRecap(true)} />}
+          onToggleCategory={toggleCategory} onShowAll={showAllCategories} onPrefs={updatePrefs} onShowRecap={() => setShowRecap(true)}
+          onAmiiboGrant={() => setShowAmiiboGrant(true)} />}
         cards={renderCards(visibleCards)}
         canget={prefs.showCanGetNow !== false ? (
           <CanGetNow state={state} open={availOpen} selected={selected} onSelect={setSelected}
@@ -157,6 +178,8 @@ export function App() {
             {state.identify.length > 0 && <IdentifyCard q={state.identify[0]} more={state.identify.length - 1} onShow={setSelected} />}
             {selectedItem && 'stack' in selectedItem
               ? <StackDetailsPanel stack={selectedItem.stack} onShow={setSelected} onClose={() => setSelected(null)} />
+              : selectedItem && 'medal' in selectedItem
+              ? <MedalDetailsPanel medal={selectedItem.medal} onClose={() => setSelected(null)} />
               : selectedItem ? <DetailsPanel cat={selectedItem.cat} item={selectedItem.item} dev={adv && state.devPanel} onClose={() => setSelected(null)} /> : null}
             {adv && state.devPanel && <DevPanel state={state} />}
           </>
@@ -172,12 +195,13 @@ export function App() {
         />
       )}
       {showRecap && <Recap days={7} onClose={() => setShowRecap(false)} />}
+      {showAmiiboGrant && <AmiiboGrantDialog onClose={() => setShowAmiiboGrant(false)} />}
     </div>
   );
 }
 
 
-function CardView({ card, hideCollected, selected, onSelect, width, tileNames }: { card: Card; hideCollected: boolean; selected: string | null; onSelect: (id: string) => void; width?: number; tileNames: boolean }) {
+function CardView({ card, hideCollected, showUnconfirmedAchievements, selected, onSelect, width, tileNames }: { card: Card; hideCollected: boolean; showUnconfirmedAchievements: boolean; selected: string | null; onSelect: (id: string) => void; width?: number; tileNames: boolean }) {
   const pct = card.total ? (card.done / card.total) * 100 : 0;
   const complete = card.total > 0 && card.done === card.total;
   const wide = !!card.wide;
@@ -185,23 +209,41 @@ function CardView({ card, hideCollected, selected, onSelect, width, tileNames }:
     <div className={`card ${wide ? 'wide' : ''} ${complete ? 'complete' : ''}`} data-guide="card" style={{ ['--cat' as string]: categoryColor(card.colorCat), ...(width ? { width: `${width}px` } : {}) }}>
       <div className="card-head">
         <span className="card-title">{card.symbol && <Symbol name={card.symbol} size={18} />}{card.label}</span>
-        <span className="card-count">{card.kind === 'counter' && card.value === null ? `?/${card.total}` : formatCount(card)}</span>
+        <span className="card-count">{card.kind === 'counter' && card.value === null ? `?/${card.total}` : card.id === 'achievements' ? `${card.done}/${card.total} medals` : formatCount(card)}</span>
       </div>
       <div className="bar"><div className="fill" style={{ width: `${pct}%` }} /></div>
       {card.hint && <div className="hint">{card.hint}</div>}
           {card.kind === 'counter' && (
             <div className="counter-note">{card.value == null ? 'Not in this save yet' : `${formatCounterValue(card.value, card.unit, card.displayUnit)} of ${formatCounterValue(card.max ?? 0, card.unit, card.displayUnit)}`}</div>
           )}
+          {card.kind === 'counter' && card.tiers && card.tiers.length > 0 && (
+            <div className="medal-tiers">
+              {card.tiers.map(tier => {
+                const achieved = card.value != null && card.value >= tier.threshold;
+                const current = card.currentTier === tier.name;
+                return (
+                  <div key={tier.name} className={`medal-tier ${achieved ? 'achieved' : ''} ${current ? 'current' : ''}`} title={`${tier.name.charAt(0).toUpperCase() + tier.name.slice(1)}: ${tier.threshold} ${card.unit ?? ''}`}>
+                    <span className="tier-name">{tier.name.charAt(0).toUpperCase() + tier.name.slice(1)}</span>
+                    <span className="tier-threshold">{tier.threshold}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           {card.sections.map((s, i) => {
-            const tiles = hideCollected ? s.tiles.filter(t => tileItems(t).some(x => !x.done)) : s.tiles;
+            const shown = card.part === 'D' ? s.tiles.filter(t => tileMatchesConfidenceFilter(t, showUnconfirmedAchievements)) : s.tiles;
+            const tiles = hideCollected ? shown.filter(t => !tileCollected(t)) : shown;
             return (
               <div key={i} className={`section ${s.style ?? ''}`}>
                 {s.title && <div className="section-title">{s.title}</div>}
                 <div className="tiles">
                   {tiles.map(t => t.kind === 'single'
                     ? <Tile key={t.key} catId={t.categoryId} item={t.item} numbered={s.style === 'numbered'} tileNames={tileNames} selected={selected === t.item.id} onSelect={onSelect} />
-                    : <StackTile key={t.key} stack={t} tileNames={tileNames} selected={selected === t.key} onSelect={onSelect} />)}
-                  {hideCollected && !tiles.length && <div className="muted small">All collected</div>}
+                    : t.kind === 'stack'
+                    ? <StackTile key={t.key} stack={t} tileNames={tileNames} selected={selected === t.key} onSelect={onSelect} />
+                    : <MedalTile key={t.key} medal={t} tileNames={tileNames} selected={selected === t.key} onSelect={onSelect} showUnconfirmed={showUnconfirmedAchievements} />)}
+                  {!tiles.length && shown.length > 0 && hideCollected && <div className="muted small">All collected</div>}
+                  {!shown.length && s.tiles.length > 0 && <div className="muted small">Nothing confirmed yet. Turn on 'Show unconfirmed achievements' in Settings to see the rest.</div>}
                 </div>
               </div>
             );
@@ -235,6 +277,36 @@ function StackTile({ stack, selected, onSelect, tileNames }: { stack: Extract<Ti
           <span key={m.item.id}>{i > 0 && <br />}{m.item.done ? '✓' : '·'} {m.item.name}</span>
         ))}
       </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** One tile for an achievement medal with tier icon and value badge. */
+function MedalTile({ medal, selected, onSelect, tileNames, showUnconfirmed }: { medal: Extract<TileModel, { kind: 'medal' }>; selected: boolean; onSelect: (id: string) => void; tileNames: boolean; showUnconfirmed: boolean }) {
+  const tier = medal.currentTier ?? 'none';
+  const iconId = `medal_${tier}`;
+  const url = itemIcons[iconId];
+  const isUnmapped = medal.value === null || medal.confidence === 'unknown';
+  const isUnconfirmed = showUnconfirmed && medal.confidence !== 'confirmed';
+  const icon = icons.get('', medal.categoryId, '');
+  // Medal tiles: use a neutral tile state (no 'done'/'todo' class) to avoid double opacity/grayscale.
+  // Styling is handled inline on the icon.
+  const cls = ['tile', 'medal', isUnmapped ? 'unmapped' : '', isUnconfirmed ? 'unconfirmed' : '', selected ? 'selected' : '', tileNames ? '' : 'nolabel'].join(' ');
+  const shortValue = isUnmapped ? '?' : formatShortValue(medal.value ?? 0, medal.unit, medal.displayUnit);
+  const tip = isUnmapped ? `${medal.label}: Not tracked yet` : isUnconfirmed ? `${medal.label}: ${shortValue} (Not confirmed yet)` : `${medal.label}: ${shortValue}`;
+  return (
+    <Tooltip delayDuration={300}>
+      <TooltipTrigger asChild>
+        <button className={cls} style={{ ['--c' as string]: icon.color }} onClick={() => onSelect(medal.key)} aria-label={tileNames ? undefined : tip} title={tip}>
+          <span className="glyph">
+            <img className="tile-icon" src={url} width={32} height={32} alt="" style={{ opacity: tier === 'none' || isUnmapped ? 0.4 : 1, filter: tier === 'none' || isUnmapped ? 'grayscale(1)' : 'none' }} />
+          </span>
+          {!isUnmapped && <span className="badge">{shortValue}</span>}
+          {isUnconfirmed && <span className="badge unconfirmed-badge" title="Not confirmed yet">?</span>}
+          {tileNames && <span className="tile-label">{shortLabel(medal.label)}</span>}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{tip}</TooltipContent>
     </Tooltip>
   );
 }

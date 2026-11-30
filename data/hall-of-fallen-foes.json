@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "source": "IGN Ocarina of Time Remake Hall of Fallen Foes Guide (2026-11-23)",
   "game": "The Legend of Zelda: Ocarina of Time (Switch 2 Remake)",
-  "total_statues": 84,
+  "total_statues": 82,
   "unlock_condition": "Beat Forest Temple as Adult Link, then return to Temple of Time as Young Link",
   "access_method": "Sleep in a green-glowing bed (Link's House, Kakariko Village Grand Lodge, Castle Town NW alley, Lon Lon Ranch, Goron City top walkway, Lake Hylia Laboratory shed, Gerudo Valley Carpenter's Tent)",
   "gauntlet_trials": [
@@ -54,9 +54,10 @@
       "name": "Mountain",
       "description": "Enemies from Death Mountain, Dodongo Cavern, and Fire Temple",
       "enemies": [
-        {"id": "octorok_red", "name": "Octorok (Red)", "first_encounter": "Death Mountain Trail", "pedestal": "round"},
+        {"id": "octorok", "name": "Octorok", "first_encounter": "Death Mountain Trail / Lake Hylia", "pedestal": "round"},
         {"id": "tektite_red", "name": "Tektite (Red)", "first_encounter": "Death Mountain Crater", "pedestal": "round"},
-        {"id": "dodongo_baby", "name": "Dodongo (Baby)", "first_encounter": "Dodongo Cavern", "pedestal": "round"},
+        {"id": "dodongo_baby", "name": "Baby Dodongo", "first_encounter": "Dodongo Cavern", "pedestal": "round"},
+        {"id": "dodongo", "name": "Dodongo", "first_encounter": "Dodongo Cavern", "pedestal": "round"},
         {"id": "beamos", "name": "Beamos", "first_encounter": "Dodongo Cavern", "pedestal": "round"},
         {"id": "armos", "name": "Armos", "first_encounter": "Dodongo Cavern", "pedestal": "round"},
         {"id": "fire_keese", "name": "Fire Keese", "first_encounter": "Dodongo Cavern", "pedestal": "round"},
@@ -65,6 +66,7 @@
         {"id": "torch_slug", "name": "Torch Slug", "first_encounter": "Fire Temple", "pedestal": "round"},
         {"id": "red_bubble", "name": "Red Bubble", "first_encounter": "Fire Temple", "pedestal": "round"},
         {"id": "false_door_fire", "name": "False Door (Fire Temple)", "first_encounter": "Fire Temple", "pedestal": "round", "variant": "fire_temple"},
+        {"id": "flying_tile", "name": "Flying Tile", "first_encounter": "Fire Temple", "pedestal": "round"},
         {"id": "king_dodongo", "name": "King Dodongo", "first_encounter": "Dodongo Cavern", "pedestal": "rectangular", "boss": true},
         {"id": "volvagia", "name": "Volvagia", "first_encounter": "Fire Temple", "pedestal": "rectangular", "boss": true}
       ]
@@ -74,14 +76,13 @@
       "name": "Water",
       "description": "Aquatic enemies from Lake Hylia, Zora's Domain, Jabu-Jabu's Belly, Ice Cavern, and Water Temple",
       "enemies": [
-        {"id": "octorok_blue", "name": "Octorok (Blue)", "first_encounter": "Lake Hylia", "pedestal": "round"},
-        {"id": "tektite_blue", "name": "Tektite (Blue)", "first_encounter": "Lake Hylia", "pedestal": "round"},
-        {"id": "parasitic_tentacle", "name": "Parasitic Tentacle", "first_encounter": "Jabu-Jabu's Belly", "pedestal": "round"},
+        {"id": "tektite_blue", "name": "Blue Tektite", "first_encounter": "Lake Hylia", "pedestal": "round"},
+        {"id": "tailpasaran", "name": "Tailpasaran", "first_encounter": "Jabu-Jabu's Belly", "pedestal": "round"},
         {"id": "biri", "name": "Biri", "first_encounter": "Jabu-Jabu's Belly", "pedestal": "round"},
         {"id": "bari", "name": "Bari", "first_encounter": "Jabu-Jabu's Belly", "pedestal": "round"},
         {"id": "bigocto", "name": "Bigocto", "first_encounter": "Jabu-Jabu's Belly", "pedestal": "rectangular", "mini_boss": true},
         {"id": "stinger", "name": "Stinger", "first_encounter": "Jabu-Jabu's Belly", "pedestal": "round"},
-        {"id": "shellblade", "name": "Shellblade", "first_encounter": "Water Temple", "pedestal": "round"},
+        {"id": "shellblade", "name": "Shell Blade", "first_encounter": "Water Temple", "pedestal": "round"},
         {"id": "spike", "name": "Spike", "first_encounter": "Water Temple", "pedestal": "round"},
         {"id": "white_wolfos", "name": "White Wolfos", "first_encounter": "Ice Cavern", "pedestal": "rectangular", "mini_boss": true, "variant": "white"},
         {"id": "freezard", "name": "Freezard", "first_encounter": "Ice Cavern", "pedestal": "round"},

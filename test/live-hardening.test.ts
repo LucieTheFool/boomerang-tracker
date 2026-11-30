@@ -22,7 +22,7 @@ const GAME = { pid: 4321, image: 'hookshot.exe' };
 const ADMIN = "hookshot.exe is running, but Windows won't let Boomerang Tracker open it. If the game runs as administrator, run the tracker as administrator too.";
 
 function fakeMem() {
-  const m = { running: true, close: vi.fn(), read: () => null, imagePath: (): string | undefined => undefined, regions: () => [], alive: () => m.running };
+  const m = { pid: 4321, running: true, close: vi.fn(), read: () => null, imagePath: (): string | undefined => undefined, regions: () => [], alive: () => m.running };
   return m satisfies LiveMem;
 }
 

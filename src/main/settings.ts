@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NO_FILTERS, clampOverlayMaxRows, clampOverlayTextScale, cleanOverlaySections } from '../shared/types.js';
 import type { UiPrefs, IdentifyRequest, OverlayMode, OverlaySections, AvailableFilters } from '../shared/types.js';
-import { PART_B_CATEGORIES, PART_C_CATEGORIES, DEFAULT_PARTS_ON } from '../shared/checklist-parts.js';
+import { PART_B_CATEGORIES, PART_C_CATEGORIES, PART_D_CATEGORIES, DEFAULT_PARTS_ON } from '../shared/checklist-parts.js';
 import type { LearnedGroup } from '../core/pools.js';
 import { PAD_DEFAULTS, cleanPadToggle, type PadToggleSettings } from './gamepad-logic.js';
 import { sanitizeUpdates, UPDATES_DEFAULTS, type UpdatesSettings } from './update-logic.js';
@@ -46,12 +46,14 @@ export interface Settings {
   wipFeatures: boolean;
   /** In-app updates: off until the user opts in. */
   updates: UpdatesSettings;
+  /** Simulated amiibo scan: off until opted in. Writes to game memory to grant the amiibo masks. */
+  amiiboGrant: boolean;
 }
 
 export const DEFAULTS: Settings = {
   pinnedSlot: null,
   manual: {},
-  ui: { hideCollected: false, mainHidden: [...PART_C_CATEGORIES], overlayHidden: null, sidebarHidden: [], collapsed: [] },
+  ui: { hideCollected: false, mainHidden: [...PART_C_CATEGORIES, ...PART_D_CATEGORIES], overlayHidden: null, sidebarHidden: [], collapsed: [], showUnconfirmedAchievements: false },
   devPanel: false,
   overlay: { opacity: 0.85, locked: true, mode: 'counters' },
   hotkeys: { toggleOverlay: 'Control+Shift+O', lockOverlay: 'Control+Shift+L' },
@@ -62,6 +64,7 @@ export const DEFAULTS: Settings = {
   changeLog: true,
   wipFeatures: false,
   updates: { ...UPDATES_DEFAULTS },
+  amiiboGrant: false,
 };
 
 const HEX = /^[0-9a-f]{1,16}$/i;
@@ -106,10 +109,12 @@ export function cleanUi(raw: unknown): UiPrefs {
   // Migration: the old showParts gate + per-category hidden list collapse into mainHidden.
   // A part-B/C card is hidden when its part was off; the old per-category list applies only
   // when the player had left "Full checklist". An absent showParts uses the shipped defaults.
+  // Part D (achievements) defaults to hidden, like C used to.
   const parts = isObj(rest.showParts) ? rest.showParts : {};
   const migrated = [
     ...(bool(parts.B, DEFAULT_PARTS_ON.B) ? [] : PART_B_CATEGORIES),
     ...(bool(parts.C, DEFAULT_PARTS_ON.C) ? [] : PART_C_CATEGORIES),
+    ...PART_D_CATEGORIES, // Part D defaults to hidden
     ...(rest.checklistAll === false ? strings(rest.hiddenCategories, []) : []),
   ];
   const ov = rest.overlayHidden;
@@ -120,6 +125,7 @@ export function cleanUi(raw: unknown): UiPrefs {
     overlayHidden: ov === null || !Array.isArray(ov) ? null : ov.filter(isString),
     sidebarHidden: strings(rest.sidebarHidden, d.sidebarHidden ?? []),
     collapsed: strings(rest.collapsed, d.collapsed),
+    showUnconfirmedAchievements: bool(rest.showUnconfirmedAchievements, d.showUnconfirmedAchievements ?? false),
   };
   // The deprecated fields are migrated away; the new model is the single source of truth.
   delete out.hiddenCategories;
@@ -183,7 +189,7 @@ export class SettingsStore {
     try {
       const raw: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (!isObj(raw)) return;
-      this.data = { ...this.data, ...raw, ui: cleanUi(raw.ui), overlay: cleanOverlay(raw.overlay), hotkeys: cleanHotkeys(raw.hotkeys), padToggle: cleanPadToggle(raw.padToggle), live: cleanLive(raw.live), updates: sanitizeUpdates(raw.updates), wipFeatures: bool(raw.wipFeatures, DEFAULTS.wipFeatures) };
+      this.data = { ...this.data, ...raw, ui: cleanUi(raw.ui), overlay: cleanOverlay(raw.overlay), hotkeys: cleanHotkeys(raw.hotkeys), padToggle: cleanPadToggle(raw.padToggle), live: cleanLive(raw.live), updates: sanitizeUpdates(raw.updates), wipFeatures: bool(raw.wipFeatures, DEFAULTS.wipFeatures), amiiboGrant: bool(raw.amiiboGrant, DEFAULTS.amiiboGrant) };
       if (migrateIds(this.data)) this.save();
     } catch { /* first run or unreadable: use defaults */ }
   }

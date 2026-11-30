@@ -7,21 +7,23 @@
 import type { AppState, UiPrefs } from '../shared/types';
 import { formatCount } from '../gamedata/detect';
 import type { Card } from './view';
+import { visibleCounts } from './view';
 import { categoryColor } from './icons';
 import { PartHeader } from './PartHeader';
 import { SidebarEntry } from './SidebarEntry';
 import { SummaryHeader } from './SummaryHeader';
 import { Toolbar } from './Toolbar';
 
-export function Sidebar({ cards, parts, prefs, state, onToggleCategory, onShowAll, onPrefs, onShowRecap }: {
+export function Sidebar({ cards, parts, prefs, state, onToggleCategory, onShowAll, onPrefs, onShowRecap, onAmiiboGrant }: {
   cards: Card[];
-  parts: { part: 'A' | 'B' | 'C'; title: string }[];
+  parts: { part: 'A' | 'B' | 'C' | 'D'; title: string }[];
   prefs: UiPrefs;
   state: AppState;
   onToggleCategory: (id: string) => void;
   onShowAll: () => void;
   onPrefs: (p: UiPrefs) => void;
   onShowRecap?: () => void;
+  onAmiiboGrant?: () => void;
 }) {
   const s = state.summary!;
   const sidebarHidden = prefs.sidebarHidden ?? [];
@@ -38,8 +40,8 @@ export function Sidebar({ cards, parts, prefs, state, onToggleCategory, onShowAl
   };
   // A part is "on" while at least one of its cards is in the main checklist; clicking the
   // title hides or shows every card of that part (a preset, not a gate).
-  const partOn = (part: 'A' | 'B' | 'C') => cards.some(c => c.part === part && !prefs.mainHidden.includes(c.id));
-  const togglePart = (part: 'A' | 'B' | 'C') => {
+  const partOn = (part: 'A' | 'B' | 'C' | 'D') => cards.some(c => c.part === part && !prefs.mainHidden.includes(c.id));
+  const togglePart = (part: 'A' | 'B' | 'C' | 'D') => {
     const ids = cards.filter(c => c.part === part).map(c => c.id);
     const hiding = partOn(part);
     const hidden = new Set(prefs.mainHidden);
@@ -49,7 +51,7 @@ export function Sidebar({ cards, parts, prefs, state, onToggleCategory, onShowAl
   return (
     <nav className="sidebar scroll-thin" aria-label="Checklist categories" data-guide="sidebar">
       <div className="side-head">
-        <Toolbar state={state} prefs={prefs} onPrefs={onPrefs} onShowRecap={onShowRecap} />
+        <Toolbar state={state} prefs={prefs} onPrefs={onPrefs} onShowRecap={onShowRecap} onAmiiboGrant={onAmiiboGrant} />
         <SummaryHeader state={state} adv={!!prefs.advanced} />
       </div>
       {prefs.showSidebar !== false && (
@@ -71,18 +73,21 @@ export function Sidebar({ cards, parts, prefs, state, onToggleCategory, onShowAl
             return (
               <div key={part} className="side-part">
                 <PartHeader title={title} on={on} onToggle={part === 'A' ? undefined : () => togglePart(part)} />
-                {on && list.map(c => (
-                  <SidebarEntry
-                    key={c.id}
-                    label={c.label}
-                    title={shown(c) ? `Hide from the checklist: ${c.label}` : `Show in the checklist: ${c.label}`}
-                    count={formatCount(c)}
-                    color={categoryColor(c.colorCat)}
-                    hidden={!shown(c)}
-                    pressed={shown(c)}
-                    onToggle={() => onToggleCategory(c.id)}
-                  />
-                ))}
+                {on && list.map(c => {
+                  const counts = c.part === 'D' ? visibleCounts(c, prefs.showUnconfirmedAchievements !== false) : c;
+                  return (
+                    <SidebarEntry
+                      key={c.id}
+                      label={c.label}
+                      title={shown(c) ? `Hide from the checklist: ${c.label}` : `Show in the checklist: ${c.label}`}
+                      count={formatCount(counts)}
+                      color={categoryColor(c.colorCat)}
+                      hidden={!shown(c)}
+                      pressed={shown(c)}
+                      onToggle={() => onToggleCategory(c.id)}
+                    />
+                  );
+                })}
               </div>
             );
           })}

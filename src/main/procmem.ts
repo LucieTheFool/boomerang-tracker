@@ -1,14 +1,20 @@
 // Read-only access to another process's memory on Windows, through koffi.
 // The handle is opened with PROCESS_VM_READ | PROCESS_QUERY_LIMITED_INFORMATION only:
 // it cannot write to, or otherwise change, the process.
+//
+// WritableProcessMemory adds PROCESS_VM_WRITE | PROCESS_VM_OPERATION for the amiibo grant
+// (the tracker's one write feature): opened only during the grant, then closed.
 import { execFile } from 'node:child_process';
 import type { Mem } from '../gamedata/live.js';
+import type { WritableMem } from '../gamedata/write.js';
 
 const PROCESS_VM_READ = 0x0010;
 const PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+const PROCESS_VM_WRITE = 0x0020;
+const PROCESS_VM_OPERATION = 0x0008;
 
 type Fn = (...args: unknown[]) => unknown;
-let api: { OpenProcess: Fn; CloseHandle: Fn; ReadProcessMemory: Fn; GetExitCodeProcess: Fn; QueryFullProcessImageNameW: Fn; VirtualQueryEx: Fn; mbiSize: number } | null | undefined;
+let api: { OpenProcess: Fn; CloseHandle: Fn; ReadProcessMemory: Fn; WriteProcessMemory: Fn; GetExitCodeProcess: Fn; QueryFullProcessImageNameW: Fn; VirtualQueryEx: Fn; mbiSize: number } | null | undefined;
 
 /** A committed, readable block of the process's memory. type: 0x20000 private, 0x40000 mapped, 0x1000000 image. */
 export interface MemRegion { base: bigint; size: bigint; type: number }
@@ -44,6 +50,7 @@ function bind(koffi: any) {
       OpenProcess: k32.func('void * __stdcall OpenProcess(uint32_t access, int inherit, uint32_t pid)'),
       CloseHandle: k32.func('int __stdcall CloseHandle(void *h)'),
       ReadProcessMemory: k32.func('int __stdcall ReadProcessMemory(void *h, uint64_t addr, _Out_ uint8_t *buf, size_t size, void *read)'),
+      WriteProcessMemory: k32.func('int __stdcall WriteProcessMemory(void *h, uint64_t addr, uint8_t *buf, size_t size, void *written)'),
       GetExitCodeProcess: k32.func('int __stdcall GetExitCodeProcess(void *h, _Out_ uint32_t *code)'),
       QueryFullProcessImageNameW: k32.func('int __stdcall QueryFullProcessImageNameW(void *h, uint32_t flags, _Out_ uint16_t *name, _Inout_ uint32_t *size)'),
     };
@@ -116,3 +123,33 @@ export function findProcesses(image: string, strict = false): Promise<number[]> 
     });
   });
 }
+
+/**
+ * Writable access to another process's memory, opened with PROCESS_VM_WRITE | PROCESS_VM_OPERATION
+ * in addition to the read rights. Used only for the amiibo grant (the tracker's one write feature):
+ * opened during the grant, then closed.
+ */
+export class WritableProcessMemory implements WritableMem {
+  private handle: unknown;
+  constructor(readonly pid: number) {
+    const a = load();
+    if (!a) throw new Error('Process memory access is not available on this system');
+    this.handle = a.OpenProcess(PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_VM_OPERATION | PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+    if (!this.handle) throw new Error(`Couldn't open process ${pid} for writing`);
+  }
+  read(addr: bigint, len: number): Buffer | null {
+    if (!this.handle) return null;
+    const buf = Buffer.alloc(len);
+    const ok = api!.ReadProcessMemory(this.handle, addr, buf, len, null);
+    return ok ? buf : null;
+  }
+  write(addr: bigint, data: Buffer): boolean {
+    if (!this.handle) return false;
+    return !!api!.WriteProcessMemory(this.handle, addr, data, data.length, null);
+  }
+  close() {
+    if (this.handle) api!.CloseHandle(this.handle);
+    this.handle = undefined;
+  }
+}
+

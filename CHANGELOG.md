@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.8.0 (2026-11-30)
+
+Achievements, the amiibo masks, and Rekarina's playthroughs.
+
+### New
+
+- **Achievements.** A new sidebar group (not counted toward 100%, hidden until you turn it on):
+  - **Medals:** the Zelda Notes stat medals as one card, one tile per medal with its Bronze,
+    Silver, Gold or Master tier, the current value and what's left to the next tier. 15 stats are
+    read from the save: play time, enemies defeated, rupees earned, distance travelled, consumable
+    items used, special item uses, magic used, chests opened, Gold Skulltula tokens, people spoken
+    to, minigames played, fish caught, grass cut, pots broken and ocarina songs played. Each was
+    checked by doing the action in game and watching the value rise.
+  - **Hall of the Fallen Foes** and **Threads of Time** lists.
+  - Stats we can't read reliably yet (places visited, map completion, events, Hall battles and
+    medals, amiibo scans) stay hidden unless you turn on *Show unconfirmed achievements*.
+- **Simulated amiibo scan (opt-in, Settings → Advanced).** Grants the Fairy-Kid Mask (Young Link
+  amiibo) or the Princess Mask (Young Zelda amiibo) in the running game, swapping them like a
+  real scan; the mask can be worn straight away. It's the one feature that writes to the game,
+  it's off by default, and it backs up your save slot before the first grant.
+- **Rekarina playthroughs.** The tracker follows the playthrough you're playing, says so when a
+  new one has no saves yet, and can open archived playthroughs.
+
+### Changed
+
+- **Zora and Gerudo masks** are in Masks: they're free at the Happy Mask Shop once you have the
+  Mask of Truth.
+- **Playtime** shows in hours.
+
+### Fixed
+
+- "Hide collected items" keeps medals that are still in progress.
+- The Desert Colossus bean patch is read from the save.
+
 ## 0.7.0 (2026-11-29)
 
 A rebuilt interface, an overlay you can tailor, and lists that put the closest things first.
@@ -17,6 +51,10 @@ A rebuilt interface, an overlay you can tailor, and lists that put the closest t
 - **Playtime.** Your play time from the save (Zelda Notes' play data), shown in hours.
 - **Mapping tab** in the developer tools: how each checklist row is read from the save, how sure we
   are, and what your current save says.
+- **Simulated amiibo scan** (Settings → Advanced, off by default): grants the amiibo masks by writing
+  to the running game's memory, so the mask appears straight away without reloading a save. The game
+  saves the change itself on its next save. This is the only feature that writes: every other part
+  of the tracker stays read-only.
 
 ### Changed
 

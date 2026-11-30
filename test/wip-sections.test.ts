@@ -52,7 +52,7 @@ describe('WIP 100% sections (wip.ts)', () => {
     const c = wipCards[1];
     expect(titles(c.sections)).toEqual(['Monster Statues', 'Gauntlet Trials', 'Boss Rematches']);
     const statues = byTitle(c.sections, 'Monster Statues');
-    expect(statues.total).toBe(84); // the file's declared total_statues; it lists fewer so far (the card says so)
+    expect(statues.total).toBe(82); // the file's declared total_statues; it lists fewer so far (the card says so)
     expect(statues.folds!.map(f => f.title)).toEqual(['Forest', 'Mountain', 'Water', 'Desert', 'Darkness', 'Field and Castle']);
     const trials = byTitle(c.sections, 'Gauntlet Trials');
     expect(trials.entries.map(t => t.detail)).toEqual(['3 bosses', '5 bosses', '10 bosses']);
@@ -133,7 +133,9 @@ describe('WIP 100% sections (wip.ts)', () => {
     expect(Object.keys(links.entries).filter(k => !ids.has(k))).toEqual([]);
     expect(Object.keys(links.stats).filter(k => !ids.has(k))).toEqual([]);
     const linked = wipCards.flatMap(c => allEntries(c.sections)).filter(e => e.link);
-    expect(linked).toHaveLength(Object.keys(links.entries).length);
+    // Hall bosses/mini-bosses appear twice (category fold + rematches) with the same link
+    const uniqueLinks = new Set(linked.map(e => e.link));
+    expect(uniqueLinks.size).toEqual(Object.keys(links.entries).length);
   });
 
   const cat = (id: string, rows: [string, boolean][]) => ({ id, label: id, done: rows.filter(r => r[1]).length, items: rows.map(([rid, done]) => ({ id: rid, done })) });
@@ -166,7 +168,8 @@ describe('WIP 100% sections (wip.ts)', () => {
     const rows = [...checklistIds('data/checklist.json')];
     const st = wipStatus([...checklistCats('data/checklist.json')].map(id => cat(id, rows.filter(r => r.startsWith(`${id}.`)).map(r => [r, false] as [string, boolean]))));
     const sections = (list: WipSection[]): WipSection[] => list.flatMap(s => [s, ...sections(s.folds ?? [])]);
-    const known = wipCards.flatMap(c => sections(c.sections)).filter(s => sectionDone(s, st) !== null).map(s => s.id);
+    // Hall sections are intentionally fully trackable from the checklist (each enemy is a checklist row)
+    const known = wipCards.flatMap(c => sections(c.sections)).filter(s => sectionDone(s, st) !== null && !s.id.startsWith('wip.hall.')).map(s => s.id);
     expect(known).toEqual([]);
     expect(wipCards[0].stats!.filter(s => s.link)).toEqual([]);
   });

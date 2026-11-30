@@ -9,7 +9,10 @@ import { applyLearned, findIdentifications, LearnedGroup, Pool } from './pools.j
 
 export interface ChecklistFile {
   categories: {
-    id: string; label: string; part: 'A' | 'B' | 'C'; countsToward100: boolean; kind: 'list' | 'counter'; max?: number; note?: string;
+    id: string; label: string; part: 'A' | 'B' | 'C' | 'D'; countsToward100: boolean; kind: 'list' | 'counter'; max?: number; note?: string;
+    tiers?: Array<{ name: string; threshold: number }>;
+    unit?: string;
+    displayUnit?: string;
     items: { id: string; number: number; name: string; chapter?: string; region?: string; requirement?: string; details?: Record<string, string>; newInRemake?: boolean; iconId: string; where?: string }[];
   }[];
 }
@@ -124,7 +127,7 @@ export class Tracker {
     }
     for (const [id, ctr] of Object.entries(mapping.counters)) {
       const label = checklist.categories.find(c => c.id === id)?.label ?? id;
-      const rules: Rule[] = 'countOf' in ctr ? ctr.countOf : [ctr.value as Rule];
+      const rules: Rule[] = 'countOf' in ctr ? ctr.countOf : 'value' in ctr ? [ctr.value as Rule] : [];
       for (const r of rules) for (const k of ruleKeys(r)) this.keyToEntries.set(k, [...(this.keyToEntries.get(k) ?? []), label]);
     }
     for (const d of [mapping.derived.maxHearts, mapping.derived.heartPiecesHeld, mapping.derived.goldSkulltulaTokens]) {
@@ -133,19 +136,31 @@ export class Tracker {
     }
   }
 
-  evaluate(save: GameDataFile, manual: ManualTicks = {}, previous?: GameDataFile): { categories: TrackedCategory[]; summary: Summary; keys: KeyInfo } {
+  evaluate(save: GameDataFile, manual: ManualTicks = {}, previous?: GameDataFile, keyNames?: Map<number, string>): { categories: TrackedCategory[]; summary: Summary; keys: KeyInfo } {
     const categories: TrackedCategory[] = [];
     let doneA = 0;
     let totalA = 0;
+    const lookup = keyNames ? { keyNames } : {};
     for (const c of this.checklist.categories) {
       if (c.kind === 'counter') {
         const ctr = this.mapping.counters[c.id];
-        const value = ctr ? evaluateCounter(ctr, save) : null;
+        const value = ctr ? evaluateCounter(ctr, save, lookup) : null;
         const max = c.max ?? 0;
         if (c.countsToward100) { doneA += Math.min(value ?? 0, max); totalA += max; }
+        // Calculate current tier for achievement medals
+        let currentTier: string | null = null;
+        if (c.tiers && value !== null) {
+          for (let i = c.tiers.length - 1; i >= 0; i--) {
+            if (value >= c.tiers[i].threshold) {
+              currentTier = c.tiers[i].name;
+              break;
+            }
+          }
+        }
         categories.push({ id: c.id, label: c.label, part: c.part, countsToward100: c.countsToward100, kind: 'counter', note: c.note,
           items: [], done: Math.min(value ?? 0, max), total: max, value, max, counterConfidence: ctr?.confidence,
-          unit: ctr?.unit, displayUnit: ctr?.displayUnit,
+          unit: ctr?.unit || c.unit, displayUnit: ctr?.displayUnit || c.displayUnit,
+          tiers: c.tiers, currentTier,
           // One display row per known location: save-driven state like a list item, so
           // unmapped spots can be ticked by hand. Never counted (the head count is the save count).
           ...(c.items.length ? { spots: c.items.map(it => {

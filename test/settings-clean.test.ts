@@ -6,7 +6,7 @@ import { DEFAULTS, SettingsStore, cleanFilters, cleanHotkeys, cleanLive, cleanOv
 import { cleanPadToggle } from '../src/main/gamepad-logic';
 import { NO_FILTERS } from '../src/shared/types';
 import { NO_FILTERS as RENDERER_NO_FILTERS } from '../src/renderer/filter';
-import { PART_B_CATEGORIES, PART_C_CATEGORIES } from '../src/shared/checklist-parts';
+import { PART_B_CATEGORIES, PART_C_CATEGORIES, PART_D_CATEGORIES } from '../src/shared/checklist-parts';
 
 const GARBAGE: [string, unknown][] = [['null', null], ['undefined', undefined], ['a number', 7], ['a string', 'abc'], ['an array', [1, 'x']], ['true', true]];
 
@@ -30,6 +30,7 @@ describe('cleanUi', () => {
   it('keeps good values and unknown fields', () => {
     const ui = {
       hideCollected: true, mainHidden: ['a'], overlayHidden: ['o'], sidebarHidden: ['s'], collapsed: ['b'],
+      showUnconfirmedAchievements: true,
       availableHeight: 240.5,
       availableFilters: { search: 'x', area: 'Kokiri Forest', category: 'Heart Pieces', age: 'adult', nightOnly: true, hereOnly: true, later: 1 },
       later: { nested: true },
@@ -39,7 +40,7 @@ describe('cleanUi', () => {
 
   it.each([
     ['hideCollected', 'yes', false],
-    ['mainHidden', 'a', [...PART_C_CATEGORIES]],
+    ['mainHidden', 'a', [...PART_C_CATEGORIES, ...PART_D_CATEGORIES]],
     ['collapsed', { 0: 'a' }, []],
     ['overlayHidden', 'a', null],
   ])('repairs %s', (field, bad, good) => {
@@ -53,8 +54,8 @@ describe('cleanUi', () => {
   });
 
   it('migrates the old showParts gate into mainHidden', () => {
-    expect(cleanUi({ showParts: { B: false, C: 'yes' } }).mainHidden).toEqual([...PART_B_CATEGORIES, ...PART_C_CATEGORIES]);
-    expect(cleanUi({ showParts: { B: true, C: true } }).mainHidden).toEqual([]);
+    expect(cleanUi({ showParts: { B: false, C: 'yes' } }).mainHidden).toEqual([...PART_B_CATEGORIES, ...PART_C_CATEGORIES, ...PART_D_CATEGORIES]);
+    expect(cleanUi({ showParts: { B: true, C: true } }).mainHidden).toEqual([...PART_D_CATEGORIES]);
     expect(cleanUi({ showParts: { B: false } }).overlayHidden).toBeNull();
   });
 
@@ -70,7 +71,20 @@ describe('cleanUi', () => {
 
   it('does not share lists with the defaults', () => {
     cleanUi({}).mainHidden.push('x');
-    expect(DEFAULTS.ui).toEqual({ hideCollected: false, mainHidden: [...PART_C_CATEGORIES], overlayHidden: null, sidebarHidden: [], collapsed: [] });
+    expect(DEFAULTS.ui).toEqual({ hideCollected: false, mainHidden: [...PART_C_CATEGORIES, ...PART_D_CATEGORIES], overlayHidden: null, sidebarHidden: [], collapsed: [], showUnconfirmedAchievements: false });
+  });
+
+  it('defaults showUnconfirmedAchievements to false', () => {
+    expect(cleanUi({}).showUnconfirmedAchievements).toBe(false);
+    expect(cleanUi({ showUnconfirmedAchievements: undefined }).showUnconfirmedAchievements).toBe(false);
+  });
+
+  it('sanitizes showUnconfirmedAchievements to boolean', () => {
+    expect(cleanUi({ showUnconfirmedAchievements: true }).showUnconfirmedAchievements).toBe(true);
+    expect(cleanUi({ showUnconfirmedAchievements: false }).showUnconfirmedAchievements).toBe(false);
+    expect(cleanUi({ showUnconfirmedAchievements: 'yes' }).showUnconfirmedAchievements).toBe(false);
+    expect(cleanUi({ showUnconfirmedAchievements: 1 }).showUnconfirmedAchievements).toBe(false);
+    expect(cleanUi({ showUnconfirmedAchievements: null }).showUnconfirmedAchievements).toBe(false);
   });
 });
 

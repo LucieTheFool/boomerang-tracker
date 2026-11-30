@@ -3,6 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { parseGameData } from '../src/gamedata/parser.js';
 import { Tracker, ChecklistFile, MappingFile, DescriptionsFile, applyDescriptions } from '../src/core/tracker.js';
 import { regionsForArea } from '../src/core/areas.js';
+import { evaluateCounter, formatCounterValue } from '../src/gamedata/detect.js';
+import { murmur3 } from '../src/gamedata/murmur3.js';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const tracker = new Tracker(read('data/checklist.json') as ChecklistFile, read('data/save-mapping.json') as MappingFile);
@@ -133,5 +135,37 @@ describe('Room keys data', () => {
   });
   it('leaves keys held unmapped for now', () => {
     expect(mapping.keys).toBeUndefined();
+  });
+});
+
+describe('summed counters', () => {
+  const mk = (pairs: [number, number][]) => ({
+    version: 0x002d80eb, dataStart: 0, size: 0,
+    entries: new Map(pairs.map(([h, v]) => [h >>> 0, { hash: h >>> 0, type: 'Int' as const, value: v, recordOffset: 0 }])),
+    bool64: new Set<bigint>(), warnings: [],
+  });
+
+  it('sumPattern adds every key whose name matches, when names are known', () => {
+    const save = mk([[0x12345678, 15], [0xabcdef00, 23], [0x99999999, 100]]);
+    const keyNames = new Map([[0x12345678, 'DefeatedEnemyNum.Enemy_TestA'], [0xabcdef00, 'DefeatedEnemyNum.Enemy_TestB'], [0x99999999, 'SomeOtherKey.Value']]);
+    expect(evaluateCounter({ sumPattern: 'DefeatedEnemyNum.' }, save as never, { keyNames })).toBe(38);
+    expect(evaluateCounter({ sumPattern: 'DefeatedEnemyNum.' }, save as never, {})).toBeNull();
+  });
+
+  it("Monster's Bane reads the game's own total of enemies defeated", () => {
+    const checklist = read('data/checklist.json') as ChecklistFile;
+    const mapping = read('data/save-mapping.json') as MappingFile;
+    const save = mk([[0xf7cb0ee2, 601], [murmur3('DefeatedEnemyNum.Enemy_Tektite_Blue'), 34]]);
+    const { categories } = new Tracker(checklist, mapping).evaluate(save as never, {});
+    expect(categories.find(c => c.id === 'my_play_data_monsters_bane')!.value).toBe(601);
+  });
+
+  it('sumOf adds up the listed keys, missing ones count as 0', () => {
+    const save = mk([[murmur3('A.One'), 2], [murmur3('A.Two'), 5]]);
+    expect(evaluateCounter({ sumOf: ['A.One', 'A.Two', 'A.Missing'] }, save as never)).toBe(7);
+  });
+
+  it('shows distance in km', () => {
+    expect(formatCounterValue(149561, 'meters', 'km')).toBe('149.6 km');
   });
 });

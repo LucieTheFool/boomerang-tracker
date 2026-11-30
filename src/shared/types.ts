@@ -58,7 +58,7 @@ export interface AvailableEntry {
 export interface TrackedCategory {
   id: string;
   label: string;
-  part: 'A' | 'B' | 'C';
+  part: 'A' | 'B' | 'C' | 'D';
   countsToward100: boolean;
   kind: 'list' | 'counter';
   note?: string;
@@ -80,6 +80,10 @@ export interface TrackedCategory {
   /** Unit conversion for display (e.g., seconds to hours) */
   unit?: string;
   displayUnit?: string;
+  /** For achievement medals: tier thresholds (bronze/silver/gold/master) */
+  tiers?: Array<{ name: string; threshold: number }>;
+  /** Current tier achieved (based on value vs tiers) */
+  currentTier?: string | null;
 }
 
 export interface SlotSummary {
@@ -143,6 +147,8 @@ export interface AppState {
   status: 'ok' | 'no-folder' | 'no-slots' | 'error' | 'loading';
   message?: string;
   saveDir?: string;
+  /** Rekarina: active playthrough name */
+  playthrough?: string;
   slots: SlotSummary[];
   slotMode: 'recent' | 'manual';
   activeSlot?: string;
@@ -177,6 +183,8 @@ export interface AppState {
   changeLog: { enabled: boolean; dir: string };
   /** Settings → Developer options: show the WIP 100% sections */
   wipFeatures: boolean;
+  /** Simulated amiibo scan: opt-in, writes to game memory */
+  amiiboGrant: boolean;
 }
 
 /**
@@ -344,6 +352,8 @@ export interface UiPrefs {
   showSidebar?: boolean;
   /** Show the "Can get now" column (default true) */
   showCanGetNow?: boolean;
+  /** Show unconfirmed achievements (default false) — medals/Hall/Threads without 'confirmed' save mapping */
+  showUnconfirmedAchievements?: boolean;
   /** First-run guide finished (or skipped); shown until then */
   guideSeen?: boolean;
 }

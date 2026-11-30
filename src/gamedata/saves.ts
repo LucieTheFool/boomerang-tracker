@@ -16,6 +16,19 @@ export interface SlotInfo {
   pending?: boolean;
 }
 
+/** Rekarina playthrough metadata (playthrough.json). */
+export interface PlaythroughInfo {
+  name: string;
+  created: number;
+}
+
+/** A Rekarina profile folder with its active playthrough and archived ones. */
+export interface ProfileInfo {
+  dir: string;
+  active?: PlaythroughInfo;
+  archived: Array<{ name: string; info: PlaythroughInfo; saveDir: string }>;
+}
+
 /** A user folder holds slot_* dirs: <...>\save\<32-hex user id>\ */
 export function isUserFolder(dir: string): boolean {
   try {
@@ -30,10 +43,12 @@ export function isUserFolder(dir: string): boolean {
 export function resolveUserFolders(start: string): string[] {
   if (!fs.existsSync(start)) return [];
   if (isUserFolder(start) || isUserFolder(effectiveSaveFolder(start))) return [start];
-  // Rekarina: <install>\game\profile\save\<id>.
+  // Rekarina: <install>\game\profile\save\<id>, and archived playthroughs at profile\playthroughs\<name>\save.
   const tries = [start, path.join(start, 'save'), path.join(start, 'user', 'save'), path.join(start, 'profile', 'save'), path.join(start, 'game', 'profile', 'save')];
   const out: string[] = [];
   for (const t of tries) {
+    // Archived playthroughs: the save folder itself is a user folder (no <id> subfolder).
+    if (isUserFolder(t)) out.push(t);
     for (const n of readdir(t)) {
       const p = path.join(t, n);
       // Rekarina's very first save may still be waiting in save-tx\ready-<n>.
@@ -206,6 +221,39 @@ function latestMtime(userDir: string): number {
 }
 
 /**
+ * Read playthrough.json from a Rekarina profile or archived playthrough folder.
+ * Returns undefined if the file doesn't exist or isn't valid JSON.
+ */
+export function readPlaythrough(dir: string): PlaythroughInfo | undefined {
+  try {
+    const f = path.join(dir, 'playthrough.json');
+    const raw = JSON.parse(fs.readFileSync(f, 'utf8')) as unknown;
+    if (raw && typeof raw === 'object' && 'name' in raw && typeof raw.name === 'string') return raw as PlaythroughInfo;
+  } catch { /* not there or not valid */ }
+  return undefined;
+}
+
+/**
+ * Rekarina profile information: active playthrough (from profile/playthrough.json) and
+ * archived ones (profile/playthroughs/<name>/). Returns undefined if `dir` isn't a Rekarina
+ * profile folder. Archived playthroughs have their saves at profile/playthroughs/<name>/save/
+ * (no <id> subfolder).
+ */
+export function profileInfo(dir: string): ProfileInfo | undefined {
+  if (!fs.existsSync(path.join(dir, 'save-tx'))) return undefined;
+  const active = readPlaythrough(dir);
+  const archived: ProfileInfo['archived'] = [];
+  const playthroughsDir = path.join(dir, 'playthroughs');
+  for (const name of readdir(playthroughsDir)) {
+    const pt = path.join(playthroughsDir, name);
+    const info = readPlaythrough(pt);
+    const saveDir = path.join(pt, 'save');
+    if (info && fs.existsSync(saveDir)) archived.push({ name, info, saveDir });
+  }
+  return { dir, active, archived };
+}
+
+/**
  * Rekarina journals its saves under <profile>: save\<id> is the committed save, save-tx\work
  * the running game's working copy, save-tx\new a commit being written, and save-tx\ready-<n>
  * a finished commit the game swaps in (save\<id> -> save-tx\old, ready-<n> -> save\<id>) when
@@ -242,6 +290,24 @@ export function listSlots(userDir: string): SlotInfo[] {
   let r = slotsIn(effectiveSaveFolder(userDir), userDir);
   if (r.moved) r = slotsIn(effectiveSaveFolder(userDir), userDir);
   return r.slots;
+}
+
+/**
+ * Playthrough context for a user folder. When the folder is a Rekarina active playthrough with
+ * no saves yet (profile/save/<id> exists but is empty), returns the active playthrough name.
+ * Also returns archived playthroughs as save folder options.
+ */
+export function playthroughContext(userDir: string): { active?: string; newPlaythrough: boolean; archived: Array<{ name: string; dir: string }> } | undefined {
+  const profile = journalProfile(userDir);
+  if (!profile) return undefined;
+  const info = profileInfo(profile);
+  if (!info) return undefined;
+  const hasSlots = listSlots(userDir).length > 0;
+  return {
+    active: info.active?.name,
+    newPlaythrough: !hasSlots && !!info.active,
+    archived: info.archived.map(a => ({ name: a.info.name, dir: a.saveDir })),
+  };
 }
 
 function slotsIn(dir: string, userDir: string): { slots: SlotInfo[]; moved: boolean } {

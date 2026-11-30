@@ -84,7 +84,7 @@ describe('following the running game', () => {
     const clock = { t: 100_000 };
     let exe: string | undefined;
     let following: Promise<void> | undefined;
-    const mem: LiveMem = { read: () => null, regions: () => [], imagePath: () => exe, alive: () => true, close() {} };
+    const mem: LiveMem = { pid: 77, read: () => null, regions: () => [], imagePath: () => exe, alive: () => true, close() {} };
     const live = new LiveSource({
       hints: [], onHint() {}, onChange() {}, onStatus() {}, now: () => clock.t,
       onGame: (e, attach) => { following = c.followGame(e, attach); },

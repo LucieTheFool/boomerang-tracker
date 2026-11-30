@@ -25,6 +25,8 @@ export type State = 'yes' | 'no' | 'unknown';
 export interface Lookup {
   /** enum value names: hash -> name, so rules can say eq: "Empty" */
   enumNames?: Map<number, string>;
+  /** key names: hash -> field name, for pattern matching */
+  keyNames?: Map<number, string>;
 }
 
 const hashCache = new Map<string, number>();
@@ -95,7 +97,9 @@ export function evaluate(rule: Rule, g: GameDataFile, lk: Lookup = {}): State {
 /** Counter categories (Big Poes, bean spots): a number, or null if a key is missing. */
 export type CounterRule =
   | { value: { name?: string; key?: string }; cap?: number; unit?: string; displayUnit?: string }
-  | { countOf: Rule[]; cap?: number; unit?: string; displayUnit?: string };
+  | { countOf: Rule[]; cap?: number; unit?: string; displayUnit?: string }
+  | { sumPattern: string; cap?: number; unit?: string; displayUnit?: string }
+  | { sumOf: string[]; cap?: number; unit?: string; displayUnit?: string };
 
 export function evaluateCounter(c: CounterRule, g: GameDataFile, lk: Lookup = {}): number | null {
   let n: number;
@@ -103,10 +107,24 @@ export function evaluateCounter(c: CounterRule, g: GameDataFile, lk: Lookup = {}
     const v = readValue(g, c.value);
     if (v === undefined) return null;
     n = num(v);
-  } else {
+  } else if ('countOf' in c) {
     const s = c.countOf.map(r => evaluate(r, g, lk));
     if (s.includes('unknown')) return null;
     n = s.filter(x => x === 'yes').length;
+  } else if ('sumOf' in c) {
+    // sumOf: add up the listed keys (missing ones count as 0); names are hashed, no name list needed
+    n = 0;
+    for (const name of c.sumOf) { const v = readValue(g, { name }); if (v !== undefined) n += num(v); }
+  } else {
+    // sumPattern: sum all numeric values where the key name starts with the pattern
+    if (!lk.keyNames) return null;
+    n = 0;
+    for (const [hash, name] of lk.keyNames) {
+      if (name.startsWith(c.sumPattern)) {
+        const e = g.entries.get(hash);
+        if (e !== undefined) n += num(e.value);
+      }
+    }
   }
   return c.cap !== undefined ? Math.min(n, c.cap) : n;
 }
@@ -123,6 +141,7 @@ export function formatCounterValue(value: number, unit?: string, displayUnit?: s
     const hours = value / 3600;
     return `${hours.toFixed(1)} h`;
   }
+  if (unit === 'meters' && displayUnit === 'km') return `${(value / 1000).toFixed(1)} km`;
   return value.toString();
 }
 

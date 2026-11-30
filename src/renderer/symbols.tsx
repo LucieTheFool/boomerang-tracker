@@ -98,6 +98,7 @@ const CATEGORY_FALLBACK: Record<string, string> = {
   dungeons: 'door', bosses: 'skull', mini_bosses: 'crossedSwords', side_quests: 'quest',
   skulltula_rewards: 'token', child_trade: 'quest', adult_trade: 'quest', amiibo_masks: 'mask',
   room_keys: 'key', key_items: 'card', masks: 'mask', equipment: 'shield', items: 'bag', magic_beans_planted: 'plantedBean', big_poes: 'poe',
+  achievements: 'medal',
 };
 
 /** The symbol that stands for a whole category (card heads). */

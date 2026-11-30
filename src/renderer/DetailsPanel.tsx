@@ -18,6 +18,21 @@ function needText(m: string): string {
   return m;
 }
 
+/** Format full value with unit (e.g., "23.5 h", "1,234 rupees"). */
+function formatFullValue(value: number, unit?: string, displayUnit?: string): string {
+  if (unit === 'seconds' && displayUnit === 'hours') {
+    const hours = value / 3600;
+    return `${hours.toFixed(1)} h`;
+  }
+  if (unit === 'meters' && displayUnit === 'kilometers') {
+    const km = value / 1000;
+    return `${km.toFixed(1)} km`;
+  }
+  return value.toLocaleString();
+}
+
+const COMPLETE_MEDALS = new Set(['my_play_data_treasure_hunter', 'my_play_data_quest_challenger', 'my_play_data_token_collector', 'my_play_data_traveler', 'my_play_data_explorer', 'my_play_data_hall_conqueror']);
+
 export function StackDetailsPanel({ stack, onShow, onClose }: {
   stack: Extract<TileModel, { kind: 'stack' }>;
   onShow: (id: string) => void;
@@ -192,6 +207,103 @@ export function DetailsPanel({ cat, item, dev, onClose }: {
               <p><span className="font-semibold">Detection:</span> {item.confidence}{item.evidence && `: ${item.evidence}`}</p>
             ) : item.evidence && <p>{item.evidence}</p>}
           </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function MedalDetailsPanel({ medal, onClose }: {
+  medal: Extract<TileModel, { kind: 'medal' }>;
+  onClose: () => void;
+}) {
+  const isUnmapped = medal.value === null || medal.confidence === 'unknown';
+  const value = medal.value ?? 0;
+  const isComplete = COMPLETE_MEDALS.has(medal.key);
+  const currentTier = medal.currentTier ?? 'none';
+  const nextTier = medal.tiers.find(t => value < t.threshold);
+  const toGo = nextTier ? nextTier.threshold - value : 0;
+  const maxTier = medal.tiers[medal.tiers.length - 1];
+  const isMaxed = value >= maxTier.threshold;
+
+  return (
+    <div className="flex flex-col h-full border-l border-line bg-panel">
+      {/* Header */}
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-line shrink-0">
+        <span
+          className="w-2 h-2 rounded-full shrink-0"
+          style={{ background: categoryColor('achievements') }}
+          aria-hidden="true"
+        />
+        <span className="flex-1 text-1 font-medium">
+          {medal.label}
+        </span>
+        <button
+          className="flex items-center justify-center w-6 h-6 rounded transition-colors duration-150 hover:bg-panel-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+          onClick={onClose}
+          aria-label={`Close ${medal.label}`}
+          title="Close"
+        >
+          <X size={16} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto scroll-thin p-4">
+        <h3 className="text-3 font-semibold mb-4">{medal.label}</h3>
+
+        {isUnmapped ? (
+          <div className="text-1 p-3 mb-3 rounded-md bg-panel-2 border border-line">
+            <p className="text-muted">Not tracked yet. The save key for this medal hasn't been mapped.</p>
+          </div>
+        ) : (
+          <>
+            <div className="text-1 mb-4">
+              <p className="text-2 font-medium mb-1">Current value</p>
+              <p className="text-3 font-semibold">{formatFullValue(value, medal.unit, medal.displayUnit)}</p>
+            </div>
+
+            {currentTier !== 'none' && (
+              <div className="text-1 mb-4">
+                <p className="text-2 font-medium mb-1">Current tier</p>
+                <p className="text-3 font-semibold capitalize" style={{ color: currentTier === 'master' ? 'var(--color-gold)' : currentTier === 'gold' ? 'var(--color-gold)' : currentTier === 'silver' ? 'var(--color-silver)' : 'var(--color-bronze)' }}>
+                  {currentTier}
+                </p>
+              </div>
+            )}
+
+            {!isMaxed && nextTier && (
+              <div className="text-1 p-3 mb-3 rounded-md bg-panel-2 border border-line">
+                <p className="font-semibold capitalize">{nextTier.name} at {isComplete ? 'Complete' : formatFullValue(nextTier.threshold, medal.unit, medal.displayUnit)}</p>
+                <p className="text-muted mt-1">{formatFullValue(toGo, medal.unit, medal.displayUnit)} to go</p>
+              </div>
+            )}
+
+            {isMaxed && (
+              <div className="text-1 p-3 mb-3 rounded-md bg-panel-2 border border-line">
+                <p className="font-semibold text-green-400">Master tier complete!</p>
+              </div>
+            )}
+
+            <div className="text-1 mt-4">
+              <p className="text-2 font-medium mb-2">All tiers</p>
+              <div className="space-y-1">
+                {medal.tiers.map(tier => {
+                  const achieved = value >= tier.threshold;
+                  return (
+                    <div key={tier.name} className={cx('flex items-center justify-between py-1', achieved ? 'opacity-100' : 'opacity-50')}>
+                      <span className="capitalize">
+                        {achieved ? '✓' : '·'} {tier.name}
+                      </span>
+                      <span className="text-muted">
+                        {isComplete && tier.threshold === medal.max ? 'Complete' : formatFullValue(tier.threshold, medal.unit, medal.displayUnit)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </>
         )}
       </div>
     </div>

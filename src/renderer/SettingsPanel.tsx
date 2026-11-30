@@ -177,6 +177,11 @@ export function SettingsPanel({ state, adv, onAdv, prefs, onPrefs }: {
           <Switch checked={overlayFollows(prefs)} onCheckedChange={on => onPrefs(setFollow(prefs, on))} />
           <span className="text-1">Overlay follows the main window</span>
         </label>
+        <label className="flex items-center gap-3">
+          <Switch checked={prefs.showUnconfirmedAchievements !== false} onCheckedChange={on => onPrefs({ ...prefs, showUnconfirmedAchievements: on })} />
+          <span className="text-1">Show unconfirmed achievements</span>
+        </label>
+        <p className="text-1 text-muted">Achievement medals, Hall of Fallen Foes, and Threads of Time entries without confirmed save mapping.</p>
         <div className="flex flex-col gap-1 border border-line rounded-md p-2 max-h-64 overflow-y-auto scroll-thin">
           {cats.map(c => {
             const main = !prefs.mainHidden.includes(c.id);
@@ -251,7 +256,10 @@ export function SettingsPanel({ state, adv, onAdv, prefs, onPrefs }: {
             ))}
           </select>
         </label>
-        <p className="text-1 text-muted truncate" title={state.saveDir}>{state.saveDir ?? 'No folder chosen'}</p>
+        <p className="text-1 text-muted truncate" title={state.saveDir}>
+          {state.playthrough && <span className="font-medium">{state.playthrough} · </span>}
+          {state.saveDir ?? 'No folder chosen'}
+        </p>
         <button
           className="px-4 py-2 rounded-md text-1 text-text border border-line transition-colors duration-150 hover:bg-panel-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
           onClick={() => void api.browseFolder()}
@@ -448,6 +456,16 @@ export function SettingsPanel({ state, adv, onAdv, prefs, onPrefs }: {
             </label>
             <p className="text-1 text-muted">
               Adds My Play Data, Hall of Fallen Foes and Threads of Time after the checklist. Entries the checklist already tracks show their state; the rest are hatched until the tracker can read them from your save.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <h3 className="text-2 font-semibold">Simulated amiibo scan</h3>
+            <label className="flex items-center gap-3">
+              <Switch checked={state.amiiboGrant} onCheckedChange={on => void api.setAmiiboGrant(on)} />
+              <span className="text-1">Enable simulated amiibo scan (writes to game memory)</span>
+            </label>
+            <p className="text-1 text-muted">
+              When on, adds a tool to grant the amiibo masks by writing to the running game's memory. The mask appears straight away without reloading. This is the only feature that writes: the grant opens the game process with write access for the moment of the grant, then closes the handle. Every other part of the tracker stays read-only.
             </p>
           </div>
           <div className="flex flex-col gap-3">

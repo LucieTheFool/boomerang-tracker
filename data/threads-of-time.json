@@ -1,0 +1,491 @@
+{
+  "$schema": "threads-of-time-v1",
+  "version": "1.0.0",
+  "source": "Save key analysis from the key name list and change logs, 2026-11-29",
+  "game": "The Legend of Zelda: Ocarina of Time (Switch 2 Remake)",
+  "total_entries": 13,
+  "main_story": {
+    "total": 8,
+    "entries": [
+      {
+        "id": "link_wakes_up",
+        "name": "Link Wakes Up",
+        "order": 1,
+        "description": "Beginning of Link's adventure in Kokiri Forest",
+        "save_keys": [
+          {
+            "key": "Step_Meet_DekuTree",
+            "hash": "0x3372689B",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: Step_* pattern for story progression"
+          }
+        ]
+      },
+      {
+        "id": "great_deku_tree",
+        "name": "The Great Deku Tree",
+        "order": 2,
+        "description": "Explore the Great Deku Tree dungeon",
+        "save_keys": [
+          {
+            "key": "HaveDefeatedEnemy_Enemy_DungeonBoss_Gohma",
+            "hash": "0xC866BDAA",
+            "type": "Bool",
+            "confidence": "confirmed",
+            "evidence": "key name list: boss defeat flag for Gohma"
+          },
+          {
+            "key": "Meet_DekuTree_IsCompleted_Exp",
+            "hash": "0x1204C6CC",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: completion flag for meeting Deku Tree"
+          }
+        ]
+      },
+      {
+        "id": "princess_of_hyrule_castle",
+        "name": "Princess of Hyrule Castle",
+        "order": 3,
+        "description": "Meet Princess Zelda at Hyrule Castle",
+        "save_keys": [
+          {
+            "key": "HaveTalked_Special.Npc_Hylia_Zelda_Child_Talk_Event*",
+            "hash": "various",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "the key name list shows multiple Zelda talk events "
+          }
+        ],
+        "notes": "Multiple HaveTalked events with Zelda; specific completion event unknown"
+      },
+      {
+        "id": "three_spiritual_stones",
+        "name": "Three Spiritual Stones",
+        "order": 4,
+        "description": "Collect the three Spiritual Stones",
+        "save_keys": [
+          {
+            "key": "Step_AllSage",
+            "hash": "0x003694B5",
+            "type": "Bool",
+            "confidence": "confirmed",
+            "evidence": "key name list: main story progression step for collecting all stones"
+          }
+        ],
+        "sub_entries": [
+          {
+            "id": "spiritual_stone_fire",
+            "name": "Spiritual Stone of Fire",
+            "save_keys": [
+              {
+                "key": "HaveDefeatedEnemy_Enemy_DungeonBoss_Dodongo",
+                "hash": "0xE4E3FDB8",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: boss defeat flag for King Dodongo"
+              }
+            ]
+          },
+          {
+            "id": "spiritual_stone_water",
+            "name": "Spiritual Stone of Water",
+            "save_keys": [
+              {
+                "key": "HaveDefeatedEnemy_Enemy_DungeonBoss_Barinade",
+                "hash": "0x52C59EC3",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: boss defeat flag for Barinade"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "awakening_five_sages",
+        "name": "Awakening the Five Sages",
+        "order": 9,
+        "description": "Complete the five Sage Temples as Adult Link",
+        "save_keys": [
+          {
+            "key": "AllSage_AwakeSageCount",
+            "hash": "0xBF5F1321",
+            "type": "Int",
+            "confidence": "confirmed",
+            "evidence": "key name list: counter for awakened sages"
+          },
+          {
+            "key": "AllSage_IsAfter_Step01_Exp",
+            "hash": "0x4C9A9B67",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: progression flag after first sage"
+          }
+        ],
+        "sub_entries": [
+          {
+            "id": "forest_temple_mysteries",
+            "name": "Forest Temple Mysteries",
+            "save_keys": [
+              {
+                "key": "SageOfForest_IsCompleted_Exp",
+                "hash": "0x51C6AB41",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: Forest Temple completion"
+              },
+              {
+                "key": "HaveDefeatedEnemy_Enemy_DungeonBoss_PhantomGanon",
+                "hash": "0x92CB86BB",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: boss defeat flag for Phantom Ganon"
+              }
+            ]
+          },
+          {
+            "id": "disaster_goron_city",
+            "name": "Disaster in Goron City",
+            "save_keys": [
+              {
+                "key": "SageOfFire_IsCompleted_Exp",
+                "hash": "0xACF493FF",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: Fire Temple completion"
+              },
+              {
+                "key": "HaveDefeatedEnemy_Enemy_DungeonBoss_Volvagia",
+                "hash": "0xE46A9E97",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: boss defeat flag for Volvagia"
+              }
+            ]
+          },
+          {
+            "id": "disaster_zora_domain",
+            "name": "Disaster in Zora Domain",
+            "save_keys": [
+              {
+                "key": "SageOfWater_IsCompleted_Exp",
+                "hash": "0x8FAEDF45",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: Water Temple completion"
+              },
+              {
+                "key": "HaveDefeatedEnemy_Enemy_DungeonBoss_Morpha",
+                "hash": "0x4C96EB50",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: boss defeat flag for Morpha"
+              }
+            ]
+          },
+          {
+            "id": "creature_of_darkness",
+            "name": "Creature of Darkness",
+            "save_keys": [
+              {
+                "key": "SageOfShadow_IsCompleted_Exp",
+                "hash": "0x6148AD2B",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: Shadow Temple completion"
+              },
+              {
+                "key": "HaveDefeatedEnemy_Enemy_DungeonBoss_BongoBongo",
+                "hash": "0xA386FB13",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: boss defeat flag for Bongo Bongo"
+              }
+            ]
+          },
+          {
+            "id": "missing_in_desert",
+            "name": "Missing in the Desert",
+            "save_keys": [
+              {
+                "key": "SageOfSpirit_IsCompleted_Exp",
+                "hash": "0xE98FB9F3",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: Spirit Temple completion"
+              },
+              {
+                "key": "HaveDefeatedEnemy_Enemy_DungeonBoss_Twinrova",
+                "hash": "0x4FE914E3",
+                "type": "Bool",
+                "confidence": "confirmed",
+                "evidence": "key name list: boss defeat flag for Twinrova"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "broken_windmill_dry_well",
+        "name": "Broken Windmill, Dry Well",
+        "order": 11,
+        "description": "Learn Song of Storms from Music Man in Windmill, explore Bottom of the Well",
+        "save_keys": [
+          {
+            "key": "IsGet.Item_Melody_SongOfStorms",
+            "hash": "unknown",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "Pattern match from other melody keys; Song of Storms actor exists (0x9701F901)"
+          },
+          {
+            "key": "DungeonInfo.BottomOfTheWell",
+            "hash": "0x8308D4BE",
+            "type": "DungeonInfo",
+            "confidence": "likely",
+            "evidence": "key name list: dungeon completion tracking"
+          }
+        ],
+        "notes": "Song of Storms key not found in the key name list (likely IsGet.Item_Melody_SongOfStorms); Bottom of the Well has many progress flags"
+      },
+      {
+        "id": "light_and_darkness",
+        "name": "Light and Darkness",
+        "order": 13,
+        "description": "Final story chapter - Ganon's Castle and final battles",
+        "save_keys": [
+          {
+            "key": "HaveDefeatedEnemy_Enemy_DungeonBoss_Ganondorf",
+            "hash": "0x0C3743B0",
+            "type": "Bool",
+            "confidence": "confirmed",
+            "evidence": "key name list: boss defeat flag for Ganondorf"
+          },
+          {
+            "key": "HavePlayedEvent.Dm_FinalBattle_*",
+            "hash": "various",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "the key name list shows multiple final battle events "
+          }
+        ],
+        "notes": "Multiple HavePlayedEvent flags for final battle sequences; Ganon defeat flag not found in the key name list excerpt"
+      }
+    ]
+  },
+  "side_quests": {
+    "total": 5,
+    "entries": [
+      {
+        "id": "malons_friend",
+        "name": "Malon's Friend",
+        "order": 5,
+        "description": "Befriend Malon at Lon Lon Ranch, learn Epona's Song",
+        "save_keys": [
+          {
+            "key": "IsGet.Item_Melody_EponaSong",
+            "hash": "0xB492AC33",
+            "type": "Bool",
+            "confidence": "confirmed",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "ReadyForGetEponaSong",
+            "hash": "0x87C38B24",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: progression flag before getting song"
+          },
+          {
+            "key": "AfterGetEponaSong",
+            "hash": "0xCFBD3BF2",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: progression flag after getting song"
+          }
+        ]
+      },
+      {
+        "id": "song_royal_family",
+        "name": "A Song of the Royal Family",
+        "order": 6,
+        "description": "Learn Zelda's Lullaby and Sun's Song",
+        "save_keys": [
+          {
+            "key": "IsGet.Item_Melody_ZeldaLullaby",
+            "hash": "0x01C20002",
+            "type": "Bool",
+            "confidence": "confirmed",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "IsGet.Item_Melody_SunSong",
+            "hash": "0x165DD1AD",
+            "type": "Bool",
+            "confidence": "confirmed",
+            "evidence": "key name list: "
+          }
+        ]
+      },
+      {
+        "id": "happy_mask_shopkeeper",
+        "name": "Happy Mask Shopkeeper",
+        "order": 7,
+        "description": "Complete the Happy Mask Trading Quest",
+        "save_keys": [
+          {
+            "key": "HappyMaskShop_HasMask_Keaton",
+            "hash": "0x457C7E1A",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "HappyMaskShop_HasMask_Bunny",
+            "hash": "0x03347BC8",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "HappyMaskShop_HasMask_Goron",
+            "hash": "0x6B7E2147",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "HappyMaskShop_HasMask_Gerudo",
+            "hash": "0x07751ABF",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          }
+        ],
+        "notes": "Multiple mask flags track progress; Mask of Truth acquisition flag unknown"
+      },
+      {
+        "id": "to_great_fairy",
+        "name": "To the Great Fairy",
+        "order": 8,
+        "description": "Find and visit Great Fairy Fountains",
+        "save_keys": [
+          {
+            "key": "Step_Meet_GreatFairy",
+            "hash": "0x682D1169",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "Meet_GreatFairy_RemainNumber",
+            "hash": "0x53C5F0EA",
+            "type": "Int",
+            "confidence": "likely",
+            "evidence": "key name list: counter for remaining Great Fairies"
+          },
+          {
+            "key": "Meet_GreatFairy_01",
+            "hash": "0x9CFE9836",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "Meet_GreatFairy_03",
+            "hash": "0x3FF29ED3",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "Meet_GreatFairy_04",
+            "hash": "0x732ACBF1",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          }
+        ],
+        "notes": "6 Great Fairy fountains total; individual visit flags partially mapped"
+      },
+      {
+        "id": "stir_scarecrows_soul",
+        "name": "Stir the Scarecrow's Soul",
+        "order": 10,
+        "description": "Teach Bonooru a custom song as Child, summon Pierre as Adult",
+        "save_keys": [
+          {
+            "key": "IsGet.Item_Melody_ScarecrowSong",
+            "hash": "0x5E86FB4D",
+            "type": "Bool",
+            "confidence": "confirmed",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "SubEvent_GetScarecrow_IsCompleted_Exp",
+            "hash": "0x8568E5A6",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "SubEvent_GetScarecrow_Pierre_Appear",
+            "hash": "0x05EE2222",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          },
+          {
+            "key": "Step_SubEvent_GetScarecrow",
+            "hash": "0x9472302B",
+            "type": "Bool",
+            "confidence": "likely",
+            "evidence": "key name list: "
+          }
+        ]
+      },
+      {
+        "id": "from_pocket_egg",
+        "name": "From a Pocket Egg Comes...",
+        "order": 12,
+        "description": "Complete the Biggoron Trading Sequence",
+        "save_keys": [
+          {
+            "key": "IsGet.Weapon_Sword_Biggoron",
+            "hash": "0x33466812",
+            "type": "Bool",
+            "confidence": "confirmed",
+            "evidence": "key name list: "
+          }
+        ],
+        "notes": "Individual trading step flags unknown; only final sword acquisition mapped"
+      }
+    ]
+  },
+  "notes": {
+    "unmapped_entries": [
+      "Princess of Hyrule Castle - specific completion event unknown",
+      "Broken Windmill, Dry Well - Song of Storms acquisition key not found",
+      "Light and Darkness - Ganon (final form) defeat flag not found in excerpt",
+      "Happy Mask Shopkeeper - Mask of Truth acquisition unknown",
+      "To the Great Fairy - only 3 of 6 individual fountain flags found"
+    ],
+    "confidence_levels": {
+      "confirmed": "Key found in the key name list and known to be correct from other documentation",
+      "likely": "Key found in the key name list with matching pattern and reasonable evidence",
+      "guess": "Inferred from patterns but not found in the key name list",
+      "unknown": "No candidate key found"
+    },
+    "to_check_in_game": [
+      "Verify that Step_AllSage sets when all three Spiritual Stones are obtained (not when sages are awakened)",
+      "Verify that AllSage_AwakeSageCount increments from 0 to 5 as each sage temple is completed",
+      "Confirm Song of Storms acquisition flag (likely IsGet.Item_Melody_SongOfStorms but not in the key name list)",
+      "Find Ganon (final form) defeat flag - likely HaveDefeatedEnemy_Enemy_DungeonBoss_Ganon or similar",
+      "Verify that Happy Mask quest completion can be detected from HasMask flags",
+      "Find remaining Great Fairy visit flags (Meet_GreatFairy_02, _05, _06)",
+      "Verify Biggoron trading sequence has individual step flags or only final sword flag"
+    ]
+  }
+}

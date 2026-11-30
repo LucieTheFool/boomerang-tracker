@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseGameData, GameDataFile, GameDataError } from '../gamedata/parser.js';
-import { autoDetectUserFolder, resolveUserFolders, listSlots, mostRecentSlot, readSaveStable, userFolderForExe, isMissing, SlotInfo } from '../gamedata/saves.js';
+import { autoDetectUserFolder, resolveUserFolders, listSlots, mostRecentSlot, readSaveStable, userFolderForExe, isMissing, SlotInfo, playthroughContext } from '../gamedata/saves.js';
 import { loadNames } from '../gamedata/names.js';
 import { Tracker, ChecklistFile, MappingFile, DescriptionsFile, applyDescriptions, withCounterSpots } from '../core/tracker.js';
 import { regionsForArea } from '../core/areas.js';
@@ -56,6 +56,8 @@ export class Controller {
   private toasts: Toast[] = [];
   state: AppState;
   private listeners = new Set<(s: AppState) => void>();
+  /** Slots backed up this session (for amiibo grant). */
+  private backedUpSlots = new Set<string>();
 
   /** The system the tracker runs on (tests inject it): live tracking is Windows-only for now. */
   private readonly platform: NodeJS.Platform;
@@ -92,6 +94,7 @@ export class Controller {
       live: this.liveState(),
       changeLog: { enabled: settings.data.changeLog, dir: path.join(paths.userData, 'logs') },
       wipFeatures: settings.data.wipFeatures,
+      amiiboGrant: settings.data.amiiboGrant,
     };
     this.log = new ChangeLog(path.join(paths.userData, 'logs'));
     this.log.enabled = settings.data.changeLog;
@@ -225,6 +228,13 @@ export class Controller {
     // If a game folder holds several profiles, use the most recently played one.
     this.userDir = users.sort((a, b) => Math.max(0, ...listSlots(b).map(s => s.mtimeMs)) - Math.max(0, ...listSlots(a).map(s => s.mtimeMs)))[0];
     if (this.settings.data.saveDir !== this.userDir) this.settings.update(s => (s.saveDir = this.userDir));
+
+    // Rekarina playthrough awareness
+    const ptContext = playthroughContext(this.userDir);
+    if (ptContext?.newPlaythrough && ptContext.active) {
+      return this.fail('no-slots', `New playthrough "${ptContext.active}": no saves yet.`, ptContext.active);
+    }
+
     this.watcher = new SaveWatcher(this.userDir, () => void this.refresh(true));
     this.watcher.start();
     await this.refresh(false);
@@ -260,8 +270,8 @@ export class Controller {
   /** Following the attached game (followGame): which attach, reasons already logged, a folder the user chose. */
   private following: { attach?: number; said: Set<string>; chosen?: boolean } = { said: new Set() };
 
-  private fail(status: AppState['status'], message: string) {
-    this.state = { ...this.state, status, message, slots: [], categories: [], summary: undefined, saveDir: this.userDir };
+  private fail(status: AppState['status'], message: string, playthrough?: string) {
+    this.state = { ...this.state, status, message, slots: [], categories: [], summary: undefined, saveDir: this.userDir, playthrough };
     this.emit();
   }
 
@@ -269,7 +279,13 @@ export class Controller {
   async refresh(fromWatcher: boolean) {
     if (!this.userDir) return;
     let slots = listSlots(this.userDir);
-    if (!slots.length) return this.fail('no-slots', `No slot_* folders with a progress.sav in:\n${this.userDir}`);
+    if (!slots.length) {
+      const ptContext = playthroughContext(this.userDir);
+      if (ptContext?.newPlaythrough && ptContext.active) {
+        return this.fail('no-slots', `New playthrough "${ptContext.active}": no saves yet.`, ptContext.active);
+      }
+      return this.fail('no-slots', `No slot_* folders with a progress.sav in:\n${this.userDir}`);
+    }
     const pinned = this.settings.data.pinnedSlot;
     let slot: SlotInfo = (pinned && slots.find(s => s.name === pinned)) || mostRecentSlot(slots);
 
@@ -325,7 +341,7 @@ export class Controller {
     // Where you are only says which spot you just collected when it's read live.
     if (samePlaythrough && fromWatcher) this.collectIdentifications(prev!.data, cur.data, stageIsLive ? nearRegions : undefined);
     const manual = this.manualFor(slot.name);
-    const { categories, summary, keys } = this.tracker.evaluate(cur.data, manual, samePlaythrough ? prev!.data : undefined);
+    const { categories, summary, keys } = this.tracker.evaluate(cur.data, manual, samePlaythrough ? prev!.data : undefined, this.names);
     // A place inside the stage has no age of its own: take the stage's (_Child/_Adult).
     const age = rawArea !== stage ? stage?.match(/_(Adult|Child)$/)?.[0] ?? '' : '';
     summary.area = rawArea ? prettyArea(rawArea.split('/').pop()! + age) : undefined;
@@ -346,11 +362,13 @@ export class Controller {
     if (!prev || cur.mtimeMs >= prev.mtimeMs || !liveSnap) this.lastShown = cur;
 
     const warn = read.data.warnings.length ? `Save format warning: ${read.data.warnings[0]}` : undefined;
+    const ptContext = playthroughContext(this.userDir);
     this.state = {
       ...this.state,
       status: 'ok',
       message: warn,
       saveDir: this.userDir,
+      playthrough: ptContext?.active,
       slots: slots.map((s): SlotSummary => {
         const { info, rawArea } = this.captions.get(s.caption);
         const sum = slotSummaryFromCaption(s.name, s.mtimeMs, info, rawArea);
@@ -381,7 +399,7 @@ export class Controller {
       if (n) add(n === 1 ? `+1 ${singular(c.label)}: ${c.items.find(i => i.justCollected)!.name}` : `+${n} ${c.label}`);
     }
     // Tokens have no per-Skulltula mapping yet, so toast on the counter too.
-    const tok = (g: GameDataFile) => this.tracker.evaluate(g).summary.tokens ?? 0;
+    const tok = (g: GameDataFile) => this.tracker.evaluate(g, {}, undefined, this.names).summary.tokens ?? 0;
     const dt = tok(after) - tok(before);
     if (dt > 0) add(`+${dt} Gold Skulltula${dt > 1 ? 's' : ''} (${tok(after)} total)`);
   }
@@ -513,6 +531,88 @@ export class Controller {
     this.settings.update(s => (s.wipFeatures = on));
     this.state = { ...this.state, wipFeatures: on };
     this.emit();
+  }
+
+  setAmiiboGrant(on: boolean) {
+    this.settings.update(s => (s.amiiboGrant = on));
+    this.state = { ...this.state, amiiboGrant: on };
+    this.emit();
+  }
+
+  /** Check if amiibo grant is available: live tables must be located and the game must be running. */
+  async checkAmiiboGrantAvailable(): Promise<{ available: boolean; reason?: string; heldMask?: number }> {
+    const tables = this.live?.located();
+    if (!tables) return { available: false, reason: 'Live tracking not located' };
+    // Check if game is running by trying to find it
+    const { findGame } = await import('./live.js');
+    const game = await findGame(false);
+    if (!game) return { available: false, reason: 'Game is not running' };
+
+    // Check which mask is held (StockNum = 1) from the current save
+    const save = this.lastShown?.data;
+    let heldMask: number | undefined;
+    if (save) {
+      const { murmur3 } = await import('../gamedata/murmur3.js');
+      const h = (s: string) => murmur3(s) >>> 0;
+      const stock0 = save.entries.get(h('PouchData.Armor_Child_Mask_Amiibo0.StockNum'));
+      const stock1 = save.entries.get(h('PouchData.Armor_Child_Mask_Amiibo1.StockNum'));
+      if (stock0?.value === 1) heldMask = 0;
+      else if (stock1?.value === 1) heldMask = 1;
+    }
+
+    return { available: true, heldMask };
+  }
+
+  /** Grant amiibo mask N (0 or 1) by writing its keys to live memory. */
+  async grantAmiiboMask(n: number): Promise<{ ok: boolean; reason?: string }> {
+    if (!this.settings.data.amiiboGrant) return { ok: false, reason: 'Amiibo grant is not enabled' };
+    if (this.live?.info.status !== 'live') return { ok: false, reason: "Live tracking isn't matched to your save yet" };
+    const tables = this.live.located();
+    if (!tables) return { ok: false, reason: 'Live tracking not located' };
+
+    const pid = this.live.pid();
+    if (!pid) return { ok: false, reason: 'Game is not running' };
+
+    // Backup the slot before the first grant this session
+    const slot = this.state.activeSlot;
+    if (!slot) return { ok: false, reason: 'No active slot' };
+    if (!this.backedUpSlots.has(slot)) {
+      const slotDir = path.join(this.userDir!, slot);
+      const d = new Date();
+      const p2 = (n: number) => String(n).padStart(2, '0');
+      const stamp = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+      const backupDir = path.join(this.paths.userData, 'backups', `${slot}-prewrite-${stamp}`);
+      try {
+        fs.cpSync(slotDir, backupDir, { recursive: true });
+        this.backedUpSlots.add(slot);
+      } catch (e) {
+        return { ok: false, reason: `Couldn't backup ${slot}: ${(e as Error).message}` };
+      }
+    }
+
+    const { WritableProcessMemory } = await import('./procmem.js');
+    const { grantAmiiboMask } = await import('../gamedata/grant.js');
+
+    let mem: InstanceType<typeof WritableProcessMemory> | undefined;
+    try {
+      mem = new WritableProcessMemory(pid);
+      const result = grantAmiiboMask(mem, tables, n);
+      if (!result.ok) return { ok: false, reason: result.reason };
+
+      // Log the grant in the change log with details of each key written
+      const writes = result.writes.map((w, i) => `${result.keyNames![i]}=${w.value} (was ${w.old})`).join(', ');
+      this.log.write({
+        kind: 'source',
+        status: 'live-grant',
+        detail: `Granted amiibo mask ${n}: ${writes}`,
+      });
+
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, reason: (e as Error).message };
+    } finally {
+      mem?.close();
+    }
   }
 
   getMappingReport(): FullReport | null {

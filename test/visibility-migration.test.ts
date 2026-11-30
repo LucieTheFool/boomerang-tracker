@@ -3,11 +3,11 @@ import { describe, it, expect } from 'vitest';
 import { cleanUi } from '../src/main/settings';
 import { buildCards } from '../src/renderer/view';
 import { categoryVisible } from '../src/renderer/visibility';
-import { PART_B_CATEGORIES, PART_C_CATEGORIES } from '../src/shared/checklist-parts';
+import { PART_B_CATEGORIES, PART_C_CATEGORIES, PART_D_CATEGORIES } from '../src/shared/checklist-parts';
 import type { TrackedCategory, TrackedItem } from '../src/shared/types';
 
 type RawCat = {
-  id: string; label: string; part: 'A' | 'B' | 'C'; kind: 'list' | 'counter';
+  id: string; label: string; part: 'A' | 'B' | 'C' | 'D'; kind: 'list' | 'counter';
   items: { id: string; number: number; name: string; chapter?: string }[];
 };
 const raw = JSON.parse(
@@ -24,13 +24,14 @@ const cats: TrackedCategory[] = raw.categories.map(c => ({
   })),
 }));
 const cards = buildCards(cats);
-const byPart: Record<'A' | 'B' | 'C', string[]> = { A: [], B: [], C: [] };
+const byPart: Record<'A' | 'B' | 'C' | 'D', string[]> = { A: [], B: [], C: [], D: [] };
 for (const c of raw.categories) byPart[c.part].push(c.id);
 
 // The pre-migration visible() the main window used: a card shows when its part is on
 // (a gate) and, unless "Full checklist", it is not in the individual hidden list.
+// Part D was added after the migration, so it defaults to hidden (like C before opt-in).
 const oldVisible = (
-  card: { id: string; part: 'A' | 'B' | 'C' },
+  card: { id: string; part: 'A' | 'B' | 'C' | 'D' },
   showParts: { B: boolean; C: boolean },
   checklistAll: boolean,
   hiddenCategories: string[],
@@ -42,6 +43,7 @@ describe('visibility migration', () => {
   it('the part constants match the part field in data/checklist.json', () => {
     expect([...PART_B_CATEGORIES].sort()).toEqual(byPart.B.slice().sort());
     expect([...PART_C_CATEGORIES].sort()).toEqual(byPart.C.slice().sort());
+    expect([...PART_D_CATEGORIES].sort()).toEqual(byPart.D.slice().sort());
   });
 
   it('migration keeps every card visible exactly as before, for each part combo and checklist mode', () => {

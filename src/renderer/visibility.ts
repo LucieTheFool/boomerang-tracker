@@ -5,7 +5,7 @@
 import type { UiPrefs } from '../shared/types';
 
 export type Surface = 'main' | 'overlay';
-export type Preset = 'A' | 'AB' | 'ABC';
+export type Preset = 'A' | 'AB' | 'ABC' | 'ABCD';
 
 type Prefs = Pick<UiPrefs, 'mainHidden' | 'overlayHidden' | 'sidebarHidden'>;
 
@@ -16,16 +16,25 @@ export function hiddenListFor(prefs: Prefs, surface: Surface): string[] {
 }
 
 /** Whether a checklist entry (identified by id) shows on a surface. The main window
- *  additionally respects sidebarHidden (rows removed from the left bar entirely). */
-export function categoryVisible(prefs: Prefs, entry: { id: string }, surface: Surface): boolean {
+ *  additionally respects sidebarHidden (rows removed from the left bar entirely).
+ *  For merged cards (with sources), the card is hidden if its id is in the hidden list,
+ *  OR if all its source categories are hidden. */
+export function categoryVisible(prefs: Prefs, entry: { id: string; sources?: string[] }, surface: Surface): boolean {
   if (surface === 'main' && (prefs.sidebarHidden ?? []).includes(entry.id)) return false;
-  return !hiddenListFor(prefs, surface).includes(entry.id);
+  const hidden = hiddenListFor(prefs, surface);
+  // Hide if the card's id is in the hidden list
+  if (hidden.includes(entry.id)) return false;
+  // For merged cards, also hide if all source categories are hidden
+  if (entry.sources && entry.sources.length > 1) {
+    return !entry.sources.every(src => hidden.includes(src));
+  }
+  return true;
 }
 
 /** Part preset: hide every entry whose part is not in the preset. Seeds mainHidden
  *  (leaving the overlay list untouched); it is a convenience, not a gate — each entry
  *  can still be toggled on or off afterwards. */
-export function applyPreset(prefs: UiPrefs, entries: { id: string; part: 'A' | 'B' | 'C' }[], preset: Preset): UiPrefs {
+export function applyPreset(prefs: UiPrefs, entries: { id: string; part: 'A' | 'B' | 'C' | 'D' }[], preset: Preset): UiPrefs {
   const keep = new Set(preset.split(''));
   const mainHidden = entries.filter(e => !keep.has(e.part)).map(e => e.id);
   return { ...prefs, mainHidden, overlayHidden: prefs.overlayHidden };

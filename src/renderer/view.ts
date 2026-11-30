@@ -6,7 +6,8 @@ import { categorySymbol } from './symbols';
 /** One tile: a single checklist row, or a stack of rows shown as one tile with a level. */
 export type TileModel =
   | { kind: 'single'; key: string; categoryId: string; item: TrackedItem }
-  | { kind: 'stack'; key: string; categoryId: string; label: string; iconName: string; members: { categoryLabel: string; item: TrackedItem }[] };
+  | { kind: 'stack'; key: string; categoryId: string; label: string; iconName: string; members: { categoryLabel: string; item: TrackedItem }[] }
+  | { kind: 'medal'; key: string; categoryId: string; label: string; value: number | null; max: number; unit?: string; displayUnit?: string; tiers: Array<{ name: string; threshold: number }>; currentTier: string | null; confidence?: string };
 
 export interface Section { title?: string; style?: 'major' | 'numbered'; tiles: TileModel[] }
 
@@ -14,7 +15,7 @@ export interface Card {
   id: string;
   label: string;
   colorCat: string; // category id used for colour
-  part: 'A' | 'B' | 'C';
+  part: 'A' | 'B' | 'C' | 'D';
   kind: 'list' | 'counter';
   sections: Section[];
   done: number;
@@ -27,6 +28,8 @@ export interface Card {
   displayUnit?: string;
   wide?: boolean;
   symbol?: string; // category symbol in the head (counter cards, which have no item tiles of their own)
+  tiers?: Array<{ name: string; threshold: number }>; // achievement medal tiers (bronze/silver/gold/master)
+  currentTier?: string | null; // achieved tier based on value
   sources: string[]; // checklist categories this card is built from (1:1 for unmerged cards)
 }
 
@@ -44,9 +47,15 @@ export function buildCards(cats: TrackedCategory[]): Card[] {
   const count = (sections: Section[]) => {
     let done = 0, total = 0;
     for (const s of sections) for (const t of s.tiles) {
-      const items = t.kind === 'single' ? [t.item] : t.members.map(m => m.item);
-      total += items.length;
-      done += items.filter(i => i.done).length;
+      if (t.kind === 'medal') {
+        // Medal tiles: count medals at Bronze or better
+        total++;
+        if (t.currentTier && t.currentTier !== 'none') done++;
+      } else {
+        const items = t.kind === 'single' ? [t.item] : t.kind === 'stack' ? t.members.map(m => m.item) : [];
+        total += items.length;
+        done += items.filter(i => i.done).length;
+      }
     }
     return { done, total };
   };
@@ -107,24 +116,77 @@ export function buildCards(cats: TrackedCategory[]): Card[] {
   push('bosses', 'Bosses', 'bosses', 'A', [all('bosses')], {}, ['bosses']);
   push('mini_bosses', 'Mini-bosses', 'mini_bosses', 'A', [all('mini_bosses')], {}, ['mini_bosses']);
 
+  // Achievements: merge all 21 my_play_data_* medal categories into one card with tiles.
+  const medalCats = cats.filter(c => c.id.startsWith('my_play_data_') && c.id !== 'my_play_data_quiz_enthusiast');
+  if (medalCats.length) {
+    const medalTiles: TileModel[] = medalCats.map(c => ({
+      kind: 'medal' as const,
+      key: c.id,
+      categoryId: 'achievements',
+      label: c.label,
+      value: c.value ?? null,
+      max: c.max ?? 0,
+      unit: c.unit,
+      displayUnit: c.displayUnit,
+      tiers: c.tiers ?? [],
+      currentTier: c.currentTier ?? null,
+      confidence: c.counterConfidence,
+    }));
+    medalCats.forEach(c => used.add(c.id));
+    push('achievements', 'Achievements', 'achievements', 'D', [{ tiles: medalTiles }], {}, medalCats.map(c => c.id));
+  }
+
   // Everything not merged above keeps its own card, in checklist order.
   for (const c of cats) {
     if (used.has(c.id)) continue;
     if (c.kind === 'counter') {
       // Counter cards: the save count in the head, plus one tile per known location (spots).
       const sections: Section[] = c.spots?.length ? [{ title: 'Locations', tiles: c.spots.map(i => single(c, i)) }] : [];
-      cards.push({ id: c.id, label: c.label, colorCat: c.id, part: c.part, kind: 'counter', symbol: categorySymbol(c.id), sections, done: c.done, total: c.total, value: c.value, max: c.max, counterConfidence: c.counterConfidence, unit: c.unit, displayUnit: c.displayUnit, sources: [c.id] });
+      cards.push({ id: c.id, label: c.label, colorCat: c.id, part: c.part, kind: 'counter', symbol: categorySymbol(c.id), sections, done: c.done, total: c.total, value: c.value, max: c.max, counterConfidence: c.counterConfidence, unit: c.unit, displayUnit: c.displayUnit, tiers: c.tiers, currentTier: c.currentTier, sources: [c.id] });
     } else {
       push(c.id, c.label, c.id, c.part, [all(c.id)], { hint: c.hint }, [c.id]);
     }
   }
-  // Keep Part A cards in the order above, then B and C.
-  const order = { A: 0, B: 1, C: 2 };
+  // Keep Part A cards in the order above, then B, C, and D.
+  const order = { A: 0, B: 1, C: 2, D: 3 };
   return cards.sort((a, b) => order[a.part] - order[b.part]);
 }
 
 /** Every item in a card (for hide-collected and selection lookups). */
-export const tileItems = (t: TileModel) => (t.kind === 'single' ? [t.item] : t.members.map(m => m.item));
+export const tileItems = (t: TileModel) => (t.kind === 'single' ? [t.item] : t.kind === 'stack' ? t.members.map(m => m.item) : []);
+
+/** A tile counts as collected for "hide collected": every item done, or a medal at its top tier (Master). */
+export const tileCollected = (t: TileModel): boolean =>
+  t.kind === 'medal' ? t.currentTier === 'master' : tileItems(t).every(x => x.done);
+
+/** Check if a tile should be shown for Part D achievements based on confidence and showUnconfirmedAchievements setting. */
+export function tileMatchesConfidenceFilter(tile: TileModel, showUnconfirmed: boolean): boolean {
+  if (tile.kind === 'medal') {
+    return showUnconfirmed || tile.confidence === 'confirmed';
+  }
+  if (tile.kind === 'single' || tile.kind === 'stack') {
+    const items = tile.kind === 'single' ? [tile.item] : tile.members.map(m => m.item);
+    return showUnconfirmed || items.every(it => it.confidence === 'confirmed');
+  }
+  return true;
+}
+
+/** Compute visible done/total counts for a card after applying confidence filtering (Part D only). */
+export function visibleCounts(card: Card, showUnconfirmed: boolean): { done: number; total: number } {
+  if (card.part !== 'D' || showUnconfirmed) {
+    return { done: card.done, total: card.total };
+  }
+  let done = 0, total = 0;
+  for (const s of card.sections) {
+    for (const t of s.tiles) {
+      if (!tileMatchesConfidenceFilter(t, showUnconfirmed)) continue;
+      const items = tileItems(t);
+      total += items.length;
+      done += items.filter(i => i.done).length;
+    }
+  }
+  return { done, total };
+}
 
 /* Fit layout: the width a card gets on screen, in px. The tile geometry below
    must stay in sync with the .tile widths in styles.css (normal 62, major 74,

@@ -1306,6 +1306,252 @@
     },
     "room_keys.gerudo_fortress_4": {
       "where": "A small key in the Gerudo Fortress."
+    },
+    "hall_of_fallen_foes.skull_kid": {
+      "where": "Defeat Skull Kid. First encounter: Lost Woods (Battle as Adult)."
+    },
+    "hall_of_fallen_foes.deku_scrub": {
+      "where": "Defeat Deku Scrub. First encounter: Great Deku Tree."
+    },
+    "hall_of_fallen_foes.gohma_larva": {
+      "where": "Defeat Gohma Larva. First encounter: Great Deku Tree."
+    },
+    "hall_of_fallen_foes.mad_scrub": {
+      "where": "Defeat Mad Scrub. First encounter: Lost Woods."
+    },
+    "hall_of_fallen_foes.deku_baba": {
+      "where": "Defeat Deku Baba. First encounter: Kokiri Forest."
+    },
+    "hall_of_fallen_foes.floormaster": {
+      "where": "Defeat Floormaster. First encounter: Forest Temple."
+    },
+    "hall_of_fallen_foes.jo_second_born": {
+      "where": "Defeat Jo, Second Born. First encounter: Forest Temple."
+    },
+    "hall_of_fallen_foes.beth_third_born": {
+      "where": "Defeat Beth, Third Born. First encounter: Forest Temple."
+    },
+    "hall_of_fallen_foes.amy_fourth_born": {
+      "where": "Defeat Amy, Fourth Born. First encounter: Forest Temple."
+    },
+    "hall_of_fallen_foes.wallmaster": {
+      "where": "Defeat Wallmaster. First encounter: Forest Temple."
+    },
+    "hall_of_fallen_foes.wolfos": {
+      "where": "Defeat Wolfos. First encounter: Spiritual Stone of Fire quest."
+    },
+    "hall_of_fallen_foes.meg_firstborn": {
+      "where": "Defeat Meg, Firstborn. First encounter: Forest Temple."
+    },
+    "hall_of_fallen_foes.stalfos_warrior": {
+      "where": "Defeat Stalfos (Warrior). First encounter: Forest Temple."
+    },
+    "hall_of_fallen_foes.gohma": {
+      "where": "Defeat Gohma. First encounter: Great Deku Tree."
+    },
+    "hall_of_fallen_foes.phantom_ganon": {
+      "where": "Defeat Phantom Ganon. First encounter: Forest Temple."
+    },
+    "hall_of_fallen_foes.octorok": {
+      "where": "Defeat Octorok. First encounter: Death Mountain Trail or Lake Hylia."
+    },
+    "hall_of_fallen_foes.tektite_red": {
+      "where": "Defeat Tektite (Red). First encounter: Death Mountain Crater."
+    },
+    "hall_of_fallen_foes.dodongo_baby": {
+      "where": "Defeat Baby Dodongo. First encounter: Dodongo Cavern."
+    },
+    "hall_of_fallen_foes.dodongo": {
+      "where": "Defeat Dodongo. First encounter: Dodongo Cavern."
+    },
+    "hall_of_fallen_foes.beamos": {
+      "where": "Defeat Beamos. First encounter: Dodongo Cavern."
+    },
+    "hall_of_fallen_foes.armos": {
+      "where": "Defeat Armos. First encounter: Dodongo Cavern."
+    },
+    "hall_of_fallen_foes.fire_keese": {
+      "where": "Defeat Fire Keese. First encounter: Dodongo Cavern."
+    },
+    "hall_of_fallen_foes.lizalfos": {
+      "where": "Defeat Lizalfos. First encounter: Dodongo Cavern."
+    },
+    "hall_of_fallen_foes.flare_dancer": {
+      "where": "Defeat Flare Dancer. First encounter: Fire Temple."
+    },
+    "hall_of_fallen_foes.torch_slug": {
+      "where": "Defeat Torch Slug. First encounter: Fire Temple."
+    },
+    "hall_of_fallen_foes.red_bubble": {
+      "where": "Defeat Red Bubble. First encounter: Fire Temple."
+    },
+    "hall_of_fallen_foes.false_door_fire": {
+      "where": "Defeat False Door (Fire Temple). First encounter: Fire Temple."
+    },
+    "hall_of_fallen_foes.flying_tile": {
+      "where": "Defeat Flying Tile. First encounter: Fire Temple."
+    },
+    "hall_of_fallen_foes.king_dodongo": {
+      "where": "Defeat King Dodongo. First encounter: Dodongo Cavern."
+    },
+    "hall_of_fallen_foes.volvagia": {
+      "where": "Defeat Volvagia. First encounter: Fire Temple."
+    },
+    "hall_of_fallen_foes.tektite_blue": {
+      "where": "Defeat Tektite (Blue). First encounter: Lake Hylia."
+    },
+    "hall_of_fallen_foes.tailpasaran": {
+      "where": "Defeat Tailpasaran. First encounter: Jabu-Jabu's Belly."
+    },
+    "hall_of_fallen_foes.biri": {
+      "where": "Defeat Biri. First encounter: Jabu-Jabu's Belly."
+    },
+    "hall_of_fallen_foes.bari": {
+      "where": "Defeat Bari. First encounter: Jabu-Jabu's Belly."
+    },
+    "hall_of_fallen_foes.bigocto": {
+      "where": "Defeat Bigocto. First encounter: Jabu-Jabu's Belly."
+    },
+    "hall_of_fallen_foes.stinger": {
+      "where": "Defeat Stinger. First encounter: Jabu-Jabu's Belly."
+    },
+    "hall_of_fallen_foes.shellblade": {
+      "where": "Defeat Shellblade. First encounter: Water Temple."
+    },
+    "hall_of_fallen_foes.spike": {
+      "where": "Defeat Spike. First encounter: Water Temple."
+    },
+    "hall_of_fallen_foes.white_wolfos": {
+      "where": "Defeat White Wolfos. First encounter: Ice Cavern."
+    },
+    "hall_of_fallen_foes.freezard": {
+      "where": "Defeat Freezard. First encounter: Ice Cavern."
+    },
+    "hall_of_fallen_foes.ice_keese": {
+      "where": "Defeat Ice Keese. First encounter: Ice Cavern."
+    },
+    "hall_of_fallen_foes.dark_link": {
+      "where": "Defeat Dark Link. First encounter: Water Temple."
+    },
+    "hall_of_fallen_foes.barinade": {
+      "where": "Defeat Barinade. First encounter: Jabu-Jabu's Belly."
+    },
+    "hall_of_fallen_foes.morpha": {
+      "where": "Defeat Morpha. First encounter: Water Temple."
+    },
+    "hall_of_fallen_foes.flying_pot": {
+      "where": "Defeat Flying Pot. First encounter: Shadow Temple (also Spirit Temple)."
+    },
+    "hall_of_fallen_foes.guay": {
+      "where": "Defeat Guay. First encounter: Hyrule Field."
+    },
+    "hall_of_fallen_foes.green_bubble": {
+      "where": "Defeat Green Bubble. First encounter: Forest Temple (also Spirit Temple)."
+    },
+    "hall_of_fallen_foes.leever": {
+      "where": "Defeat Leever. First encounter: Mirage Desert."
+    },
+    "hall_of_fallen_foes.leever_big": {
+      "where": "Defeat Leever (Big). First encounter: Mirage Desert (rare)."
+    },
+    "hall_of_fallen_foes.white_bubble": {
+      "where": "Defeat White Bubble. First encounter: Spirit Temple."
+    },
+    "hall_of_fallen_foes.like_like": {
+      "where": "Defeat Like Like. First encounter: Fire Temple (also Water/Spirit)."
+    },
+    "hall_of_fallen_foes.anubis": {
+      "where": "Defeat Anubis. First encounter: Spirit Temple."
+    },
+    "hall_of_fallen_foes.false_door_spirit": {
+      "where": "Defeat False Door (Spirit Temple). First encounter: Spirit Temple."
+    },
+    "hall_of_fallen_foes.gerudo_thief": {
+      "where": "Defeat Gerudo Thief. First encounter: Gerudo Fortress."
+    },
+    "hall_of_fallen_foes.iron_knuckle": {
+      "where": "Defeat Iron Knuckle. First encounter: Spirit Temple."
+    },
+    "hall_of_fallen_foes.iron_knuckle_nabooru": {
+      "where": "Defeat Iron Knuckle (Nabooru). First encounter: Spirit Temple."
+    },
+    "hall_of_fallen_foes.twinrova": {
+      "where": "Defeat Twinrova. First encounter: Spirit Temple."
+    },
+    "hall_of_fallen_foes.redead": {
+      "where": "Defeat ReDead. First encounter: Kakariko Graveyard."
+    },
+    "hall_of_fallen_foes.keese": {
+      "where": "Defeat Keese. First encounter: Kakariko Graveyard."
+    },
+    "hall_of_fallen_foes.green_bubble_large": {
+      "where": "Defeat Green Bubble (Large). First encounter: Bottom of the Well."
+    },
+    "hall_of_fallen_foes.blue_bubble": {
+      "where": "Defeat Blue Bubble. First encounter: Forest Temple."
+    },
+    "hall_of_fallen_foes.gibdo": {
+      "where": "Defeat Gibdo. First encounter: Bottom of the Well."
+    },
+    "hall_of_fallen_foes.sharp_the_elder": {
+      "where": "Defeat Sharp the Elder. First encounter: Kakariko Graveyard."
+    },
+    "hall_of_fallen_foes.poe_graveyard": {
+      "where": "Defeat Poe (Graveyard). First encounter: Kakariko Graveyard."
+    },
+    "hall_of_fallen_foes.big_poe": {
+      "where": "Defeat Big Poe. First encounter: Hyrule Field (Adult, on Epona)."
+    },
+    "hall_of_fallen_foes.poe_field": {
+      "where": "Defeat Poe (Field). First encounter: Hyrule Field."
+    },
+    "hall_of_fallen_foes.flat_the_younger": {
+      "where": "Defeat Flat the Younger. First encounter: Kakariko Graveyard."
+    },
+    "hall_of_fallen_foes.stalfos_knight": {
+      "where": "Defeat Stalfos (Knight). First encounter: Shadow Temple."
+    },
+    "hall_of_fallen_foes.dead_hand": {
+      "where": "Defeat Dead Hand. First encounter: Bottom of the Well."
+    },
+    "hall_of_fallen_foes.bongo_bongo": {
+      "where": "Defeat Bongo Bongo. First encounter: Shadow Temple."
+    },
+    "hall_of_fallen_foes.peahat_larva": {
+      "where": "Defeat Peahat Larva. First encounter: Hyrule Field."
+    },
+    "hall_of_fallen_foes.peahat": {
+      "where": "Defeat Peahat. First encounter: Hyrule Field."
+    },
+    "hall_of_fallen_foes.moblin": {
+      "where": "Defeat Moblin. First encounter: Hyrule Field."
+    },
+    "hall_of_fallen_foes.great_moblin": {
+      "where": "Defeat Great Moblin. First encounter: Hyrule Field."
+    },
+    "hall_of_fallen_foes.business_scrub": {
+      "where": "Defeat Business Scrub. First encounter: Hyrule Field."
+    },
+    "hall_of_fallen_foes.skullwalltula": {
+      "where": "Defeat Skullwalltula. First encounter: Great Deku Tree."
+    },
+    "hall_of_fallen_foes.skulltula": {
+      "where": "Defeat Skulltula. First encounter: Great Deku Tree."
+    },
+    "hall_of_fallen_foes.gold_skulltula": {
+      "where": "Defeat Gold Skulltula. First encounter: Great Deku Tree."
+    },
+    "hall_of_fallen_foes.stalchild": {
+      "where": "Defeat Stalchild. First encounter: Hyrule Field (Night Only)."
+    },
+    "hall_of_fallen_foes.iron_knuckle_castle": {
+      "where": "Defeat Iron Knuckle (Castle). First encounter: Ganon's Castle."
+    },
+    "hall_of_fallen_foes.ganondorf": {
+      "where": "Defeat Ganondorf. First encounter: Ganon's Castle."
+    },
+    "hall_of_fallen_foes.ganon": {
+      "where": "Defeat Ganon. First encounter: Ganon's Castle."
     }
   }
 }

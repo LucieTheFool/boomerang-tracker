@@ -72,7 +72,7 @@ was ungettable. Covered by a test that re-runs this on every fixture save presen
 ## Does the remake add maps & compasses elsewhere?
 
 The question on the table: Gerudo Training Ground and Ganon's Castle. The game's name
-table (6,688 keys, taken from the game files on 2026-11-11, kept in `local/names.json`)
+table (6,688 keys, taken from the game files on 2026-11-11, kept in `local/the key name list`)
 contains, beyond the ten dungeons above:
 
 - `DungeonInfo.GerudoFortress.IsGetMap` / `DungeonInfo.GerudoFortress.IsGetCompass`

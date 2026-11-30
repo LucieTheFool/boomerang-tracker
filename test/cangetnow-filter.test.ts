@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { NO_FILTERS, entryLabel, filterCanGetNow, filterChoices, hasActiveFilters, normalize } from '../src/renderer/filter.js';
 import { SettingsStore } from '../src/main/settings.js';
 import type { AvailableEntry } from '../src/shared/types.js';
-import { PART_C_CATEGORIES } from '../src/shared/checklist-parts.js';
+import { PART_C_CATEGORIES, PART_D_CATEGORIES } from '../src/shared/checklist-parts.js';
 
 const row = (id: string, name: string, region: string, extra: Partial<AvailableEntry> = {}): AvailableEntry => ({
   id, name, region, categoryId: 'heart_pieces', categoryLabel: 'Heart Pieces', number: 1, ages: ['child', 'adult'], here: false, ...extra,
@@ -140,7 +140,7 @@ describe('saved filters', () => {
       new SettingsStore(file).update(s => { s.ui = { ...s.ui, availableFilters: saved }; });
       const ui = new SettingsStore(file).data.ui;
       expect(ui.availableFilters).toEqual(saved);
-      expect(ui.mainHidden).toEqual([...PART_C_CATEGORIES]);
+      expect(ui.mainHidden).toEqual([...PART_C_CATEGORIES, ...PART_D_CATEGORIES]);
       expect(ui.overlayHidden).toBeNull();
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

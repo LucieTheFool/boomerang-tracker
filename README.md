@@ -13,14 +13,19 @@ compatible Switch 2 emulator (saves only). It reads your
 progress from the running game (or from your save files), shows what you've collected and what
 you can get next, and updates as you play.
 
-![Main window: the summary, the can-get-now list and the 100% checklist](docs/screenshots/tracker-main.png)
+![Main window: the 100% checklist sidebar, the category cards and Can get now sorted nearest first](docs/screenshots/tracker-main.png)
 
-**New in 0.7.0:** a rebuilt interface, nearest-first "Can get now" and overlay lists, overlay
-options (its own categories, sections, rows and text size), a weekly recap and playtime in hours.
+**New in 0.8.0:** an Achievements section (the Zelda Notes medals with Bronze to Master tiers, the
+Hall of the Fallen Foes and Threads of Time), a simulated amiibo scan for the two amiibo masks,
+support for Rekarina's playthroughs, and the Zora and Gerudo masks in Masks.
 See the [changelog](CHANGELOG.md).
 
-- **Read-only.** Saves are only ever read, never written. Live tracking reads the game's memory
-  but never writes to it, and can be turned off in Settings.
+- **Read-only, with one exception.** Saves are only ever read, never written. Live tracking reads
+  the game's memory and doesn't write to it, except for the simulated amiibo scan feature
+  (Settings → Advanced, off by default): when enabled, it can grant the amiibo masks by writing to
+  the game's memory, so the mask appears straight away without reloading a save. The game saves
+  the change itself on its next save. All other features stay read-only, and live tracking can be
+  turned off entirely in Settings.
 - **Nothing from the game is included.** No game files, art, keys or saves are part of this
   project. You need your own copy of the game.
 - Not affiliated with or endorsed by Nintendo. *The Legend of Zelda* and *Ocarina of Time* are
@@ -65,52 +70,80 @@ npm run dist:linux # AppImage + tar.gz (scripts/dist-linux-wsl.sh, WSL with Node
 npm test
 ```
 
-## What it shows
+## Features
 
+### Tracking
+
+- **Every 100% check, one card per category:** Hearts, Gold Skulltulas, Songs, Equipment, Items
+  (upgrades shown as levels), Masks, Great Fairies, Dungeons, Bosses, Side Quests, Big Poes, Magic
+  Beans, plus optional quest-progress and extras. Each entry has its own icon.
 - **Summary:** hearts (out of 20), Gold Skulltula tokens with the next House of Skulltula reward
-  (or "ready to claim"), and an overall 100% figure.
-- **Where to find it:** click any entry for a short description of where it is, and what you
-  still need for it if you can't get it yet.
-
-| **Categories** | |
-|---|---|
-| Hearts, Gold Skulltulas, Songs, Equipment, Items (with upgrades shown as levels), Great Fairies, Dungeons, Bosses, Side Quests, Big Poes, plus optional quest-progress and extras. | <img src="docs/screenshots/tracker-checklist.png" alt="Checklist cards: Songs and Equipment, with an icon for every entry" width="300"> |
-
-- **Can get now:** which 100% entries you can reach with what you have, as child or adult, with
-  your current area first. Each entry knows what it still needs (an item, a song, being adult,
-  night time, an area you can't reach yet). Tiered upgrades (seed bag, bomb bag, quiver, stick
-  and nut capacity) are offered one tier at a time, since whichever place you do first gives the
-  next tier. A search box and filters (by name, form or area) keep the list short. Resizable; also
-  available as an overlay mode.
-- **Live tracking:** while Hookshot, Longshot, NX2navi, ReLink, Fritchii or Rekarina is running, progress is read straight from the game
-  (read-only) and updates within half a second, not just at autosaves. Your current area is live
-  too, including places inside a bigger stage such as Lake Hylia and Lon Lon Ranch. At the title
-  screen or in another save file it falls back to the save files on its own; the summary shows
-  which source it's using. Details in [docs/live-memory.md](docs/live-memory.md).
-- **Overlay:** a compact, always-on-top, see-through window for one-screen play
-  (`Ctrl+Shift+O` to show/hide, `Ctrl+Shift+L` to lock/unlock; both changeable). It shows your
-  area and the live/saves source, and numbers pulse when they go up.
-  <img src="docs/screenshots/tracker-overlay.png" alt="Overlay in Can get now mode: totals up top, what you can get next below, grouped by area" width="320">
-  Modes:
-  - **Counters:** category totals.
-  - **Remaining here:** what's left in your current area. What you can get now comes first;
-    the rest is dimmed with a short reason (`adult`, `needs Boomerang`, `can't reach yet`).
-  - **Can get now:** the list above.
-- **"Which one was it?"** For Gold Skulltulas and heart pieces the save doesn't say which checklist
-  spot is which. With live tracking, the tracker usually recognises the spot from where you are
-  (with an undo link); otherwise it asks after you collect one and remembers your answer.
-- **Change log:** every tracked change, with time, save slot and area, plus your answers and hand
-  ticks, kept as monthly files on your PC. Useful for checking what the tracker saw.
-- **Hand ticks:** double-click any entry to tick it yourself.
+  (or "ready to claim"), playtime, and an overall 100% figure.
+- **Live tracking:** while Hookshot, Longshot, NX2navi, ReLink, Fritchii or Rekarina is running,
+  progress is read straight from the game and updates within half a second, not just at autosaves.
+  Your current area is live too. At the title screen or in another save file it falls back to the
+  save files on its own. Details in [docs/live-memory.md](docs/live-memory.md).
 - **Quests to the end:** every quest object shows both the pickup and the turn-in (trading
   sequences, mask sales, Ruto's Letter, the Cucco Lady, the Poe Collector), and the next step of a
   chain only shows up once the previous one is handed in.
 - **Magic Beans:** each of the ten planting spots, planted or not. Reachable empty patches show up
-  in "can get now" and the overlay as a reminder.
-- **Controller toggle (Windows):** show or hide the overlay with a controller button (L3 by
-  default), as a tap or a hold.
+  in "Can get now" and the overlay as a reminder.
+- **"Which one was it?"** For Gold Skulltulas and heart pieces the save doesn't say which spot is
+  which. With live tracking the tracker usually recognises it from where you are (with an undo
+  link); otherwise it asks once and remembers.
+- **Hand ticks:** double-click any entry to tick it yourself.
+
+| **The checklist** | |
+|---|---|
+| Click any entry for a short description of where it is, and what you still need for it if you can't get it yet. Hide what you've collected with one click. | <img src="docs/screenshots/tracker-checklist.png" alt="Checklist cards with an icon for every entry" width="300"> |
+
+### Achievements
+
+- **Medals:** the stat medals from the game's Zelda Notes (play time, enemies defeated, rupees
+  earned, distance travelled, chests opened, fish caught, grass cut, pots broken, ocarina songs
+  played and more), each shown as one tile with its Bronze, Silver, Gold or Master tier, the
+  current value and what's left to the next tier.
+- **Hall of the Fallen Foes** and **Threads of Time**, each as its own list.
+- Achievements don't count toward 100% and are hidden until you turn them on in the sidebar.
+  Stats the tracker can't read reliably yet stay hidden unless you turn on *Show unconfirmed
+  achievements* in Settings.
+
+<img src="docs/screenshots/tracker-achievements.png" alt="Achievements card: one medal tile per stat with its tier" width="520">
+
+### Planning
+
+- **Can get now:** which entries you can reach with what you have, as child or adult. Sorted
+  nearest first (how many areas away, counting the exits you can use and the warp songs you know)
+  or by area. Each entry knows what it still needs (an item, a song, being adult, night time, an
+  area you can't reach yet). A search box and filters keep the list short.
+- **This week:** a recap of what you collected over the last 7 days, by category and by day, with
+  a "Copy as text" button. Built only from the local change log.
+- **Change log:** every tracked change, with time, save slot and area, kept as monthly files on
+  your PC.
+
+### Overlay
+
+- A compact, always-on-top, see-through window for one-screen play (`Ctrl+Shift+O` to show/hide,
+  `Ctrl+Shift+L` to lock/unlock; both changeable), or a controller button on Windows (L3 by
+  default, tap or hold).
+- Modes: **Counters**, **Remaining here** (what's left in your area, with a short reason for what
+  you can't get yet) and **Can get now**.
+- Pick its categories separately from the main window, which sections it shows, how many rows and
+  the text size. A pickup tracked by two categories shows once.
+
+<img src="docs/screenshots/tracker-overlay.png" alt="Overlay in Can get now mode: totals up top, what you can get next below, nearest first" width="320">
+
+### Extras
+
+- **Simulated amiibo scan (opt-in):** the PC ports can't scan real amiibo, so Settings → Advanced
+  can grant the Fairy-Kid Mask (Young Link amiibo) or the Princess Mask (Young Zelda amiibo)
+  straight into the running game, swapping them like a real scan does. This is the one feature
+  that writes to the game (see above); it's off by default and backs up your save slot first.
+- **Rekarina playthroughs:** follows the playthrough you're playing and lets you open archived
+  ones.
 - **Updates:** Settings → Updates checks GitHub for a new version when you ask, or by itself if you
   turn that on. See *Updates and privacy* above.
+- **First-run tour** of the main window, replayable from Settings.
 
 ## Supported games
 
@@ -121,7 +154,9 @@ npm test
   `<Rekarina>\game\profile\save\<account id>\` (any `*rekarina*` folder under `Games` on a drive),
   and live tracking runs read-only on `Rekarina.exe`. Rekarina journals its saves, so the tracker
   reads a finished commit waiting in `save-tx\ready-<n>` as the newest save; it never keeps a save
-  file open, so it can't block the game's save writes.
+  file open, so it can't block the game's save writes. It follows the active playthrough
+  (`game\profile\playthrough.json`); archived ones in `game\profile\playthroughs\<name>\save\`
+  can be opened from Settings.
 - Other compatible Switch 2 emulators — saves only.
 
 ## First run

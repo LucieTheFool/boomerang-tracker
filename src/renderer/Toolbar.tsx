@@ -3,17 +3,18 @@
 // so no icon-only control is nameless (audit finding 10). The 28px box, the
 // border, and the .on active state come from the legacy .side-icons button
 // rules (components layer); the flex centering is a utility.
-import { Calendar, Eye, EyeOff, Settings, Sparkles, SquareStack } from 'lucide-react';
+import { Calendar, Eye, EyeOff, Settings, Sparkles, SquareStack, Scan } from 'lucide-react';
 import type { AppState, UiPrefs } from '../shared/types';
 import { api } from './api';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { cx } from './ui/cx';
 
-export function Toolbar({ state, prefs, onPrefs, onShowRecap }: {
+export function Toolbar({ state, prefs, onPrefs, onShowRecap, onAmiiboGrant }: {
   state: AppState;
   prefs: UiPrefs;
   onPrefs: (p: UiPrefs) => void;
   onShowRecap?: () => void;
+  onAmiiboGrant?: () => void;
 }) {
   const hotkey = state.hotkeys.toggleOverlay;
   const btn = 'flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent';
@@ -67,6 +68,16 @@ export function Toolbar({ state, prefs, onPrefs, onShowRecap }: {
           </TooltipTrigger>
           <TooltipContent>{prefs.showCanGetNow !== false ? 'Hide the "can get now" list' : 'Show the "can get now" list'}</TooltipContent>
         </Tooltip>
+        {state.amiiboGrant && onAmiiboGrant && (
+          <Tooltip delayDuration={300}>
+            <TooltipTrigger asChild>
+              <button type="button" className={btn} onClick={onAmiiboGrant} aria-label="Simulated amiibo scan">
+                <Scan size={15} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Simulated amiibo scan</TooltipContent>
+          </Tooltip>
+        )}
       </div>
     </TooltipProvider>
   );

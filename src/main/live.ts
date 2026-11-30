@@ -110,7 +110,7 @@ export function committedReader(mem: Mem, blocks: MemRegion[]): Mem {
 }
 
 /** What the live source needs from an opened game (read-only). */
-export type LiveMem = Pick<ProcessMemory, 'read' | 'imagePath' | 'regions' | 'alive' | 'close'>;
+export type LiveMem = Pick<ProcessMemory, 'read' | 'imagePath' | 'regions' | 'alive' | 'close' | 'pid'>;
 
 export interface LiveOptions {
   /** Table addresses found before (hex), newest first. */
@@ -178,6 +178,9 @@ export class LiveSource {
 
   /** The tables found (also while they don't match the save), for scripts/live-check.ts. */
   located() { return this.tables; }
+
+  /** The PID of the attached game process, if attached. */
+  pid() { return this.mem?.pid; }
 
   private gone() { this.detach(); this.set({ status: 'no-game' }); }
 

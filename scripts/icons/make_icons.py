@@ -411,6 +411,28 @@ def stick_tier(t): return sticks() + pips(t)
 
 def song_icon(pal): return note(pal)
 
+# achievement medals (tier = disc colour; Master = gold + gem on a purple ribbon)
+BRONZE = ('#d98a4a', '#975225'); MASTER_GOLD = ('#f7d25e', '#b8811b')
+
+def medal_ribbon(col=('#3f86ea', '#2256ad')):
+    m, sh = col
+    return p('M9.2 2.6h5.4l3.2 9.4h-5.4z', m) + p('M17.4 2.6h5.4l-3.2 9.4h-5.4z', sh)
+
+def medal(tier):
+    cy = 20.2
+    if tier == 'none':
+        return (medal_ribbon(('#3a3f4c', '#2a2e38')) + c(16, cy, 8.6, '#1d2029')
+                + c(16, cy, 6.7, 'none', stroke='#4a5060', sw=1.2, extra=' stroke-dasharray="2 2"'))
+    m, sh = {'bronze': BRONZE, 'silver': SILVER, 'gold': GOLD, 'master': MASTER_GOLD}[tier]
+    body = medal_ribbon(PURPLE if tier == 'master' else ('#3f86ea', '#2256ad'))
+    body += c(16, cy, 8.6, sh) + c(16, cy, 6.7, m, stroke=None) + shine(12.6, cy - 4.2, 2.2, 1.2)
+    if tier == 'master':
+        body += p(f'M16 {cy-4.6}l3.6 3.4l-3.6 5.8l-3.6-5.8z', '#9fe8ff', sw=.9) + p(f'M12.4 {cy-1.2}h7.2', '#5fc3e8', sw=.7)
+    else:
+        body += '<g opacity=".9">' + p(f'M16 {cy-5.2}l1.5 3.1l3.4.5l-2.5 2.4l.6 3.4L16 {cy+2.6}l-3 1.6l.6-3.4l-2.5-2.4l3.4-.5z', '#fff8e0', sw=.8) + '</g>'
+    return body
+
+
 ICONS = {
     # stones & medallions
     'forest_medallion': medallion(GREEN, 'leaf'), 'fire_medallion': medallion(RED, 'flame'), 'water_medallion': medallion(BLUE, 'drop'),
@@ -463,6 +485,9 @@ ICONS = {
     'boss_key': boss_key(), 'small_key': small_key(), 'dungeon_map': dmap(), 'compass': compass(),
     'dungeon': dungeon(), 'boss': boss(), 'mini_boss': crossed_swords(), 'side_quest': quest(),
     'great_fairy': fairy(), 'big_poe': poe(), 'bean': planted_bean(),
+    # achievements
+    'medal_none': medal('none'), 'medal_bronze': medal('bronze'), 'medal_silver': medal('silver'),
+    'medal_gold': medal('gold'), 'medal_master': medal('master'),
 }
 
 
